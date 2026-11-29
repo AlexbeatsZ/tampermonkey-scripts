@@ -98,6 +98,16 @@ test('MathML annotation source is emitted once', () => {
     try { assert.equal(click(p).text, '$x^2$'); } finally { p.close(); }
 });
 
+test('enhanced renderer copies its complete source once instead of hidden originals or SVG subexpressions', () => {
+    const tex = String.raw`\begin{aligned}\Delta G=t_-\big[&\mu_{\ce{H+},1}+\mu_{\ce{Cl-},1}\\&-\mu_{\ce{H+},2}-\mu_{\ce{Cl-},2}\big]\end{aligned}`;
+    const p = page(currentTurn(`<span class="katex-display" data-alr-hidden><annotation encoding="application/x-tex">old</annotation></span><alr-math data-alr-display="block" data-alr-tex="${tex}"><mjx-container><span data-latex="partial">glyph</span><svg id="glyph"></svg></mjx-container><span class="alr-copy">DUPLICATE</span><button class="alr-copy-button">复制公式</button></alr-math>`));
+    try {
+        assert.equal(click(p).text, `$$${tex}$$`);
+        const { text } = selectionCopy(p, (range, doc) => range.selectNode(doc.getElementById('glyph')));
+        assert.equal(text, `$$${tex}$$`);
+    } finally { p.close(); }
+});
+
 test('tables preserve rows, escapes and formulas through the table copy button', () => {
     const p = page(currentTurn('<div class="tableWrapper-new"><table><thead><tr><th>Key</th><th>Value</th></tr></thead><tbody><tr><td>A|B</td><td><span data-math-source="x">glyph</span><br>next</td></tr></tbody></table><button aria-label="复制表格">Copy table</button></div>'));
     try {

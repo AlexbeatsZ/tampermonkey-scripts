@@ -52,6 +52,7 @@
     const MESSAGE_SELECTOR = '[data-message-author-role], [data-markdown-text-style="assistant-message"], [data-markdown-text-style="user-message"]';
     const TURN_SELECTOR = '[data-testid^="conversation-turn-"], [data-turn], [data-turn-key], [data-content-search-turn-key]';
     const MATH_SELECTOR = [
+        'alr-math[data-alr-tex]',
         '.katex-display',
         '.katex',
         'mjx-container',
@@ -197,6 +198,10 @@
     function getTexSource(root) {
         if (!root || !root.querySelector) return '';
 
+        // The enhanced renderer owns the complete source. Its SVG may contain
+        // data-latex on individual subexpressions, which cannot reconstruct it.
+        if (root.matches('alr-math[data-alr-tex]')) return root.getAttribute('data-alr-tex') || '';
+
         const ann = root.querySelector(
             'annotation[encoding="application/x-tex"], annotation[encoding="LaTeX"], annotation'
         );
@@ -228,6 +233,7 @@
     function isDisplayMathElement(el) {
         if (!el || !(el instanceof Element)) return false;
         return Boolean(
+            el.getAttribute('data-alr-display') === 'block' ||
             el.getAttribute('data-math-display') === 'true' ||
             el.classList.contains('katex-display') ||
             el.style.display === 'block' ||
@@ -272,6 +278,8 @@
 
     function isHiddenOrNoise(el) {
         if (!(el instanceof Element)) return false;
+
+        if (el.matches('[data-alr-hidden], .alr-copy, .alr-copy-button')) return true;
 
         if (el.matches('script, style, noscript, svg, button, textarea, input')) return true;
 

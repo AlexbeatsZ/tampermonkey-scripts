@@ -4,6 +4,8 @@
 
 # Current State
 
+- 2026-11-29 ChatGPT Copy Fix 完整公式宿主兼容源码已验证，17 单元及渲染器的双方集成浏览器路径通过；版本仍 3.4.11-local，未发布/未更新 Shale 日用脚本，交 Shale 六方向总协调统一处理。设计和本月日志记录完整来源与边界。
+
 - 2026-11-23: Dark Model 2.1.3 makes the sync address configurable. Default is `127.0.0.1:17892` on ROG. On other devices, enter the ROG MagicDNS FQDN on port 17892 in the settings. The server repository was renamed `dark-model-sync-server`, now syncs Dark Model only, and is exposed through tailscale serve. KISS/Translator sync is retired.
 
 - 2026-11-11: 超星下载助手 `1.1.1` 位于 `scripts/chaoxing-download-helper.user.js`，从用户提供的 `1.1.0` 导入。名称 `超星下载助手`、命名空间 `local.chaoxing.courseware` 和运行逻辑保留。安装与更新均使用公开仓库 `main` 分支的固定 Raw 地址，未来发布需递增 `@version`。

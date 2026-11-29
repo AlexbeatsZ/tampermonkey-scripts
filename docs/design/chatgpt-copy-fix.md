@@ -10,6 +10,12 @@
 
 ## Renderer compatibility
 
+2026-11-29：识别增强渲染器的完整 `alr-math[data-alr-tex]` 宿主，优先读取该属性，
+展示属性读取 `data-alr-display`。SVG 内 `data-latex` 可能只是子表达式，不能代替宿主源码。
+排除 `data-alr-hidden` 原渲染层、`.alr-copy` 辅助文本及复制按钮。选择端点沿既有
+外层公式扩展路径到 `alr-math`，避免局部 glyph 选区丢失下标或复制重复层。
+本批不改变既有紧凑展示公式输出规则，不补写缺失的数学符号。
+
 Verified against the user's Chrome ChatGPT page on 2026-09-27:
 
 - The current renderer has no `.markdown`, `[data-message-author-role]` or `copy-turn-action-button` test ID.
