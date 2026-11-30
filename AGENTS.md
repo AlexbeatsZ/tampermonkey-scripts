@@ -4,7 +4,7 @@
 
 # Current State
 
-- 2026-11-29 ChatGPT Copy Fix 完整公式宿主兼容源码已验证，17 单元及渲染器的双方集成浏览器路径通过；已准备版本 3.4.12-local，尚未创建Release/更新 Shale 日用脚本，交 Shale 六方向总协调统一处理。设计和本月日志记录完整来源与边界。
+- 2026-11-29 ChatGPT Copy Fix 完整公式宿主兼容源码已验证，17 单元及渲染器的双方集成浏览器路径通过；3.4.12-local已发布且Mac Shale日用经原管理器更新，Renderer0.3.4实际搭配；17单元及双方集成通过，未新增本仓库功能或更改脚本权限。设计和本月日志记录完整来源与边界。
 
 - 2026-11-23: Dark Model 2.1.3 makes the sync address configurable. Default is `127.0.0.1:17892` on ROG. On other devices, enter the ROG MagicDNS FQDN on port 17892 in the settings. The server repository was renamed `dark-model-sync-server`, now syncs Dark Model only, and is exposed through tailscale serve. KISS/Translator sync is retired.
 
