@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Copy Fix
 // @namespace    local.cgpt.mdlatex.copy
-// @version      3.4.11-local
+// @version      3.4.12-local
 // @description  Copy ChatGPT replies/tables as Markdown with compact $$ LaTeX and user-defined Obsidian spacing.
 // @author       local
 // @homepageURL  https://github.com/AlexbeatsZ/tampermonkey-scripts
