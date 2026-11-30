@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         ChatGPT Copy Fix
 // @namespace    local.cgpt.mdlatex.copy
-// @version      3.4.12-local
-// @description  Copy ChatGPT replies/tables as Markdown with compact $$ LaTeX and user-defined Obsidian spacing.
+// @version      3.4.13-local
+// @description  Copy ChatGPT replies/tables as Markdown with compact $$ LaTeX, and embedded drawings as SVG source.
 // @author       local
 // @homepageURL  https://github.com/AlexbeatsZ/tampermonkey-scripts
 // @downloadURL  https://raw.githubusercontent.com/AlexbeatsZ/tampermonkey-scripts/main/scripts/chatgpt-copy-fix.user.js
@@ -785,6 +785,7 @@
             textarea.style.top = '-999999px';
 
             document.body.appendChild(textarea);
+            selection?.removeAllRanges();
             textarea.focus();
             textarea.select();
 
@@ -983,6 +984,76 @@
         // click supports pointer and keyboard activation without disrupting focus.
         root.addEventListener('click', copyFromNativeButtonEvent, true);
     }
+
+    // ChatGPT's embedded diagrams expose their current SVG as an img data URI
+    // or a native SVG node. This is real drawing source, not the component's JS.
+    const graphSelector = '[data-d-component="svg"], [data-d-component="chart"] svg';
+    const graphButtons = new WeakMap();
+    function graphSource(graph) {
+        if (graph.localName === 'img') {
+            const uri = graph.getAttribute('src') || '';
+            const match = /^data:image\/svg\+xml((?:;[^,]*)?),(.*)$/is.exec(uri);
+            if (!match) return null;
+            if (/;base64(?:;|$)/i.test(match[1])) {
+                const bytes = Uint8Array.from(atob(match[2]), c => c.charCodeAt(0));
+                return new TextDecoder().decode(bytes);
+            }
+            return decodeURIComponent(match[2]);
+        }
+        if (graph.localName !== 'svg') return null;
+        const clone = graph.cloneNode(true);
+        if (!clone.hasAttribute('xmlns')) clone.setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns', 'http://www.w3.org/2000/svg');
+        return new XMLSerializer().serializeToString(clone);
+    }
+    function addGraphButton(graph) {
+        if (graph.closest(MATH_SELECTOR) || graph.closest('pre, code, [contenteditable="true"]')) return;
+        let source;
+        try { source = graphSource(graph); } catch { return; }
+        if (!source || graphButtons.get(graph)?.isConnected) return;
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'cgpt-copy-svg-source';
+        button.textContent = '复制 SVG 源码';
+        button.title = '复制当前所选图形的 SVG 源码; 不包含组件交互逻辑';
+        button.style.cssText = 'align-self:flex-end;font:inherit;font-size:12px;padding:3px 8px;border:1px solid currentColor;border-radius:5px;background:transparent;color:inherit;cursor:pointer;';
+        button.addEventListener('mousedown', event => event.preventDefault());
+        button.addEventListener('click', async event => {
+            event.preventDefault(); event.stopPropagation();
+            button.disabled = true;
+            try {
+                const current = graphSource(graph);
+                const ok = current && await writeTextToClipboard(current);
+                button.textContent = ok ? '已复制 SVG 源码' : '复制失败, 请重试';
+            } catch { button.textContent = '复制失败, 请重试'; }
+            finally { button.disabled = false; }
+        });
+        graph.after(button); graphButtons.set(graph, button);
+    }
+    function scanGraphs(root) {
+        if (root.nodeType === Node.ELEMENT_NODE && root.matches(graphSelector)) addGraphButton(root);
+        root.querySelectorAll?.(graphSelector).forEach(addGraphButton);
+    }
+    scanGraphs(document);
+    const graphQueue = new Set();
+    let graphFrame = 0;
+    new MutationObserver(records => {
+        for (const record of records) {
+            if (record.target.parentElement?.closest('.cgpt-copy-svg-source')) continue;
+            if (record.type === 'attributes') graphQueue.add(record.target);
+            else {
+                for (const node of record.addedNodes) {
+                    if (node.nodeType === Node.ELEMENT_NODE && !node.matches('.cgpt-copy-svg-source')) graphQueue.add(node);
+                }
+                // React may remove an injected sibling while retaining its SVG.
+                if (Array.from(record.removedNodes).some(node => node.nodeType === Node.ELEMENT_NODE && node.matches('.cgpt-copy-svg-source'))) graphQueue.add(record.target);
+            }
+        }
+        if (!graphQueue.size || graphFrame) return;
+        graphFrame = requestAnimationFrame(() => {
+            graphFrame = 0;
+            for (const root of graphQueue) if (root.isConnected) scanGraphs(root);
+            graphQueue.clear();
+        });
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
 
     // 清理旧脚本残留的浮动按钮。
     document.querySelectorAll('.latex-copy-btn, #__latexCopyStyle').forEach(el => el.remove());

@@ -1,4 +1,14 @@
-# ChatGPT Copy Fix 3.4.11 verification
+# ChatGPT Copy Fix verification
+
+## 3.4.13-local diagram source (2026-11-30)
+
+23 Node/jsdom regressions pass, including exact UTF-8/Base64 sources, well-formed native SVG namespaces, current option changes, streamed mounts, React sibling removal, exclusions, failure/retry, and clipboard fallback with selection/focus restoration. The original 17 reply/math/table tests remain included.
+
+Shale's independent-input acceptance runner `tests/userscript-diagrams.mjs` passes in isolated arm64 Chrome and the signed Shale0.1.117 directory package. Both use real pointer actions and read the clipboard. The packaged guest denies navigator clipboard writes by default; the source button still copies exact SVG through native fallback. The host Markdown document has no injected button. Chrome also explicitly forces the denial route and verifies the old assistant selection does not replace the SVG. Evidence stays in Mac `/tmp/.agents/shale-editor-20261130/diagram-*.png`.
+
+This verifies a local fixture matching the observed component DOM; the user's logged-in ChatGPT session and installed Tampermonkey version have not yet been updated or accepted. SVG is the current drawing's source and does not reconstruct its enclosing component's interactions.
+
+## 3.4.11 baseline (2026-09-27)
 
 Verified 2026-09-27 on Windows with Node 24.14.1 and the user's Chrome browser.
 

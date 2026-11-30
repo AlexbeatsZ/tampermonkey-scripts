@@ -2,6 +2,8 @@
 
 ## Output contract
 
+2026-11-30: 用户希望复制 ChatGPT 内嵌图形的源码, 格式不限于 JS. 对真实页面 `img[data-d-component="svg"]` 的 data:image/svg+xml 和组件内原生 SVG, 提供明确的“复制 SVG 源码”按钮. 从当前 DOM 原始属性读取并复制纯文本, 不执行、不重建图形, 不把 SVG 伪称为完整组件的交互逻辑. 选项切换后读取最新 src; MathJax/KaTeX 公式与图标排除. 没有可访问源码的 canvas/远程位图不提供虚假代码. 不克隆/替换 React 控件, 不增加 grants/matches/connect 或内置到 Markdown.
+
 - Copy replies, tables and non-editable message selections as Markdown in `text/plain`.
 - Inline math uses `$...$`; display math uses compact single-line `$$...$$`. Preserve TeX `\\` row separators.
 - Keep one blank line around headings, horizontal rules, blockquotes, code and tables. Keep only necessary line breaks around lists and display math. Collapse prose soft breaks using the user's existing Obsidian policy.

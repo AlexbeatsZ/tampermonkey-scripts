@@ -11,6 +11,7 @@ const currentTurn = (body, extra = '') => `<div data-turn-key="one"><div data-ma
 function page(html) {
     const dom = new JSDOM(html, { url: 'https://chatgpt.com/c/test', runScripts: 'outside-only', pretendToBeVisual: true });
     const { window } = dom;
+    window.TextDecoder ||= TextDecoder;
     const writes = [];
     Object.defineProperty(window.navigator, 'clipboard', { value: { async writeText(text) { writes.push(text); } } });
     window.eval(script);
@@ -170,5 +171,113 @@ test('one button click writes once and cannot overwrite a subsequent copy', asyn
         await new Promise(resolve => setTimeout(resolve, 220));
         assert.deepEqual(p.writes, ['First copy.', 'Later copy.']);
         assert.equal(nativeCalls, 0);
+    } finally { p.close(); }
+});
+
+const svgSource = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 280"><text x="10" y="20">轨道 &amp; x</text><ellipse cx="170" cy="140" rx="70" ry="30"/></svg>';
+const svgImage = source => `<img data-d-component="svg" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}">`;
+const copied = () => new Promise(resolve => setTimeout(resolve, 0));
+async function waitFor(check) {
+    for (let i = 0; i < 30; i++) {
+        if (check()) return;
+        await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    assert.ok(check(), 'Expected streamed diagram to be discovered');
+}
+
+test('diagram button copies exact UTF-8 SVG and reads the current interactive option', async () => {
+    const p = page(currentTurn(`<div data-d-component="card"><button id="option">d xy</button>${svgImage(svgSource)}</div>`));
+    try {
+        let options = 0;
+        const next = svgSource.replace('轨道', '下一个轨道');
+        p.document.getElementById('option').onclick = () => {
+            options++;
+            p.document.querySelector('img').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(next);
+        };
+        click(p, '.cgpt-copy-svg-source'); await copied();
+        assert.equal(p.writes[0], svgSource);
+        click(p, '#option');
+        click(p, '.cgpt-copy-svg-source'); await copied();
+        assert.equal(p.writes[1], next);
+        assert.equal(options, 1, 'Existing diagram controls must remain native');
+        assert.equal(p.document.querySelectorAll('.cgpt-copy-svg-source').length, 1);
+        assert.match(p.document.querySelector('.cgpt-copy-svg-source').textContent, /已复制 SVG/);
+        assert.doesNotMatch(click(p).text, /复制 SVG|复制失败/);
+    } finally { p.close(); }
+});
+
+test('base64 and native SVG drawings produce valid standalone SVG source', async () => {
+    const p = page(currentTurn(`<img data-d-component="svg" src="data:image/svg+xml;base64,${Buffer.from(svgSource).toString('base64')}"><div data-d-component="chart"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"/></svg></div>`));
+    try {
+        const buttons = p.document.querySelectorAll('.cgpt-copy-svg-source');
+        assert.equal(buttons.length, 2);
+        buttons[0].click(); await copied();
+        assert.equal(p.writes[0], svgSource);
+        buttons[1].click(); await copied();
+        const parsed = new p.window.DOMParser().parseFromString(p.writes[1], 'image/svg+xml');
+        assert.equal(parsed.querySelector('parsererror'), null);
+        assert.equal(parsed.documentElement.namespaceURI, 'http://www.w3.org/2000/svg');
+        assert.equal(parsed.querySelector('circle').getAttribute('r'), '5');
+    } finally { p.close(); }
+});
+
+test('streamed diagrams and React sibling replacement keep one working source button', async () => {
+    const p = page(currentTurn('<div id="stream"></div>'));
+    try {
+        const container = p.document.getElementById('stream');
+        container.innerHTML = svgImage(svgSource);
+        await waitFor(() => container.querySelector('.cgpt-copy-svg-source'));
+        container.querySelector('.cgpt-copy-svg-source').remove();
+        await waitFor(() => container.querySelector('.cgpt-copy-svg-source'));
+        assert.equal(container.querySelectorAll('.cgpt-copy-svg-source').length, 1);
+        click(p, '.cgpt-copy-svg-source'); await copied();
+        assert.equal(p.writes[0], svgSource);
+        container.innerHTML = svgImage(svgSource.replace('ellipse', 'path'));
+        await waitFor(() => container.querySelector('.cgpt-copy-svg-source'));
+        assert.equal(container.querySelectorAll('.cgpt-copy-svg-source').length, 1);
+    } finally { p.close(); }
+});
+
+test('formula glyphs, code, editors and raster or canvas diagrams do not gain source buttons', () => {
+    const p = page(currentTurn(`<span data-math-source="x">${svgImage(svgSource)}</span><pre>${svgImage(svgSource)}</pre><div contenteditable="true">${svgImage(svgSource)}</div><img data-d-component="svg" src="data:image/png;base64,AAAA"><div data-d-component="chart"><canvas></canvas></div><svg><path/></svg>`));
+    try { assert.equal(p.document.querySelector('.cgpt-copy-svg-source'), null); } finally { p.close(); }
+});
+
+test('denied diagram clipboard writes report failure and allow retry', async () => {
+    const p = page(currentTurn(svgImage(svgSource)));
+    try {
+        p.window.navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+        p.document.execCommand = () => false;
+        click(p, '.cgpt-copy-svg-source'); await copied();
+        const button = p.document.querySelector('.cgpt-copy-svg-source');
+        assert.match(button.textContent, /复制失败/);
+        assert.equal(button.disabled, false);
+        p.window.navigator.clipboard.writeText = async text => p.writes.push(text);
+        button.click(); await copied();
+        assert.equal(p.writes[0], svgSource);
+        assert.match(button.textContent, /已复制/);
+    } finally { p.close(); }
+});
+
+test('diagram clipboard fallback copies source instead of the previous reply selection and restores it', async () => {
+    const p = page(currentTurn('<p id="selected">old reply selection</p>' + svgImage(svgSource)) + '<input id="draft" value="draft">');
+    try {
+        const input = p.document.getElementById('draft'); input.focus();
+        const selection = p.window.getSelection(), range = p.document.createRange();
+        range.selectNodeContents(p.document.getElementById('selected'));
+        selection.removeAllRanges();
+        selection.addRange(range);
+        p.window.navigator.clipboard.writeText = async () => { throw new Error('denied'); };
+        let value;
+        p.document.execCommand = () => {
+            assert.equal(selection.toString(), '');
+            value = p.document.activeElement.value;
+            return true;
+        };
+        click(p, '.cgpt-copy-svg-source'); await copied();
+        assert.equal(value, svgSource);
+        assert.equal(p.document.activeElement, input);
+        assert.equal(selection.toString(), 'old reply selection');
+        assert.equal(input.value, 'draft');
     } finally { p.close(); }
 });

@@ -45,7 +45,9 @@ npm ci
 
 验证包含 JavaScript 语法、同步合并/加密测试、更新地址、LinkSwift 排除以及常见秘密和私网地址扫描。
 
-ChatGPT Copy Fix 的 DOM/复制回归测试运行 `npm run test:copy`。浏览器验收页运行 `node tools/copy-fix-browser-fixture.cjs`，然后访问 `http://127.0.0.1:18367`；选区测试需按实际 Ctrl+C/Cmd+C。参见 [复制设计](docs/design/chatgpt-copy-fix.md) 与 [3.4.11 验证记录](docs/testing/chatgpt-copy-fix.md)。
+ChatGPT Copy Fix 在可取得 SVG 源码的内嵌图旁显示“复制 SVG 源码”，复制当前选项的原始图形代码。它不会把静态 SVG 冒充完整交互组件，也不为没有可访问源码的位图/canvas 提供虚假代码。
+
+DOM/复制回归测试运行 `npm run test:copy`。浏览器验收页运行 `node tools/copy-fix-browser-fixture.cjs`，然后访问 `http://127.0.0.1:18367`；选区测试需按实际 Ctrl+C/Cmd+C。参见 [复制设计](docs/design/chatgpt-copy-fix.md) 与 [验证记录](docs/testing/chatgpt-copy-fix.md)。
 
 ## 来源
 
