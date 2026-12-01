@@ -4,7 +4,7 @@
 
 # Current State
 
-- 2026-11-30 ChatGPT Copy Fix 3.4.14-local：原生或 data URI SVG 图的右上角仅在悬停或键盘聚焦时显示 20px 复制图标。23 单元、Chrome（含定位回退）和 Shale 0.1.118 正式包实测位置、显示、图表切换与剪贴板。
+- 2026-11-30 ChatGPT Copy Fix 3.4.14-local 已发布并经日用 Mac Shale 0.1.118 原更新器安装。原生或 data URI SVG 图的右上角仅在悬停或键盘聚焦时显示 20px 复制图标。23 单元、Chrome（含定位回退）和 Shale 正式包实测图标和剪贴板，原 Raw 更新地址已回读新版。
 
 - 2026-11-30 ChatGPT Copy Fix 3.4.13-local新增内嵌图形“复制 SVG 源码”：读取当前img SVG data URI或组件原生SVG；切换选项后复制最新源，不伪造完整交互JS。23单元、独立Chrome与Shale117正式dir包真实剪贴板通过（包括权限拒绝回退、原选择/草稿恢复、流式组件）。源码已提交推送、独立Release已公开（ID463559263），原Raw元数据返回3.4.13-local；安装态仍3.4.12-local，Tampermonkey真实安装未回读。权限、身份、更新地址保持；不内置MD。
 
