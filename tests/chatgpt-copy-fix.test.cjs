@@ -284,3 +284,70 @@ test('diagram clipboard fallback copies source instead of the previous reply sel
         assert.equal(input.value, 'draft');
     } finally { p.close(); }
 });
+
+const interactiveFixture = require('./interactive-fixture.cjs');
+test('interactive export includes program, constants, current slider and offline player, with icon-only states', async () => {
+    const p = page(interactiveFixture.html);
+    try {
+        interactiveFixture.installProgram(p.window);
+        p.document.querySelector('.cgpt-copy-svg-source').dispatchEvent(new p.window.MouseEvent('click', { bubbles: true, altKey: true })); await copied();
+        const html = p.writes[0];
+        assert.ok(html.startsWith('<!doctype html>'));
+        const exported = new JSDOM(html);
+        try {
+            const payload = JSON.parse(exported.window.document.querySelector('#cgpt-interactive-payload').textContent);
+            assert.equal(payload.code, interactiveFixture.program.code);
+            assert.deepEqual(payload.controls, [{ value: 0.52 }]);
+            assert.equal(payload.constants.title, interactiveFixture.program.constants.title);
+            assert.equal(payload.graphIndex, 0);
+            assert.ok(payload.worker.length > 1000);
+            assert.equal(exported.window.document.querySelector('script[src]'), null);
+            assert.match(exported.window.document.querySelector('meta[http-equiv]').content, /connect-src 'none'/);
+        } finally { exported.window.close(); }
+        const button = p.document.querySelector('.cgpt-copy-svg-source');
+        assert.equal(button.textContent, '');
+        assert.match(button.getAttribute('aria-label'), /已复制完整交互/);
+        button.dispatchEvent(new p.window.MouseEvent('click', { bubbles: true, shiftKey: true })); await copied();
+        assert.match(p.writes[1], /^<svg/);
+        assert.equal(button.textContent, '');
+    } finally { p.close(); }
+});
+
+test('missing complete source reports an icon error without silently copying a static diagram', async () => {
+    const p = page(interactiveFixture.html);
+    try {
+        click(p, '.cgpt-copy-svg-source'); await copied();
+        assert.equal(p.writes.length, 0);
+        const button = p.document.querySelector('.cgpt-copy-svg-source');
+        assert.equal(button.dataset.copyState, 'error');
+        assert.equal(button.textContent, '');
+        assert.match(button.title, /完整交互源码/);
+    } finally { p.close(); }
+});
+
+test('program strings cannot break out of export JSON script tags', async () => {
+    const p = page(interactiveFixture.html);
+    try {
+        interactiveFixture.installProgram(p.window, { ...interactiveFixture.program, constants: { title: '</script><script>alert(1)</script>', caption: '<!--' } });
+        p.document.querySelector('.cgpt-copy-svg-source').dispatchEvent(new p.window.MouseEvent('click', { bubbles: true, altKey: true })); await copied();
+        const exported = new JSDOM(p.writes[0]);
+        try {
+            assert.equal(exported.window.document.scripts.length, 2);
+            assert.equal(JSON.parse(exported.window.document.querySelector('#cgpt-interactive-payload').textContent).constants.title, '</script><script>alert(1)</script>');
+        } finally { exported.window.close(); }
+    } finally { p.close(); }
+});
+
+test('default interactive copy is a self-contained Shale widget, with a fence longer than embedded backticks', async () => {
+    const p = page(interactiveFixture.html);
+    try {
+        interactiveFixture.installProgram(p.window, { ...interactiveFixture.program, constants: { title: '````', caption: 'caption' } });
+        click(p, '.cgpt-copy-svg-source'); await copied();
+        assert.match(p.writes[0], /^`{5,}js-widget\n/);
+        const lines = p.writes[0].split('\n');
+        assert.equal(lines.at(-1), lines[0].replace('js-widget', ''));
+        assert.match(p.writes[0], /"inline":true/);
+        assert.match(p.writes[0], /container.append/);
+        assert.equal(p.document.querySelector('.cgpt-copy-svg-source').textContent, '');
+    } finally { p.close(); }
+});

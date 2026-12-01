@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { buildSync } = require('esbuild');
+const root = path.resolve(__dirname, '..');
+const player = buildSync({ entryPoints: [path.join(root, 'lib/interactive-export/player.js')], bundle: true, format: 'iife', minify: true, write: false }).outputFiles[0].text;
+const worker = fs.readFileSync(path.join(root, 'vendor/intelligent-ui/worker.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'vendor/intelligent-ui/dil.css'), 'utf8');
+const license = fs.readFileSync(path.join(root, 'vendor/intelligent-ui/LICENSE'), 'utf8');
+const file = path.join(root, 'scripts/chatgpt-copy-fix.user.js');
+const source = fs.readFileSync(file, 'utf8');
+const builder = buildSync({ entryPoints: [path.join(root, 'lib/interactive-export/document.js')], bundle: true, format: 'iife', globalName: 'portableDocument', minify: true, write: false }).outputFiles[0].text;
+const embedded = '    /* BEGIN PORTABLE DIL ASSETS */\n    const portableDIL = ' + JSON.stringify({ player, worker, css, license }) + ';\n    /* END PORTABLE DIL ASSETS */';
+fs.writeFileSync(file, source.replace(/    \/\* BEGIN PORTABLE HTML BUILDER \*\/[\s\S]*?    \/\* END PORTABLE HTML BUILDER \*\//, '    /* BEGIN PORTABLE HTML BUILDER */\n' + builder + '    /* END PORTABLE HTML BUILDER */').replace(/    \/\* BEGIN PORTABLE DIL ASSETS \*\/[\s\S]*?    \/\* END PORTABLE DIL ASSETS \*\//, embedded));
+console.log('Built portable DIL assets');

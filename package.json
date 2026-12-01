@@ -2,9 +2,12 @@
   "name": "tampermonkey-scripts",
   "private": true,
   "scripts": {
-    "test:copy": "node --test tests/chatgpt-copy-fix.test.cjs"
+    "test:copy": "node --test tests/chatgpt-copy-fix.test.cjs",
+    "build:copy": "node tools/build-interactive-export.cjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "esbuild": "0.28.0",
     "jsdom": "^29.1.1"
   }
 }

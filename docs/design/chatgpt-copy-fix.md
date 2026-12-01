@@ -2,9 +2,15 @@
 
 ## Output contract
 
-2026-11-30: 用户希望复制 ChatGPT 内嵌图形的源码, 格式不限于 JS. 对真实页面 `img[data-d-component="svg"]` 的 data:image/svg+xml 和组件内原生 SVG, 提供明确的“复制 SVG 源码”按钮. 从当前 DOM 原始属性读取并复制纯文本, 不执行、不重建图形, 不把 SVG 伪称为完整组件的交互逻辑. 选项切换后读取最新 src; MathJax/KaTeX 公式与图标排除. 没有可访问源码的 canvas/远程位图不提供虚假代码. 不克隆/替换 React 控件, 不增加 grants/matches/connect 或内置到 Markdown.
+2026-12-01 / 3.5.0-local：DIL 交互图默认复制完整可执行 `js-widget`，包含原编译程序、常量、控件当前值、便携运行时及 MIT 声明。复制图标仍为图形右上角 20px 小图标，仅悬停或聚焦显示，成功/错误也不变成文字按钮。Alt+点击复制独立离线 HTML；Shift+点击才复制当前 SVG。普通非 DIL 的 SVG 保持原复制行为。
 
-3.4.14-local：按钮为图形内右上角的 20px 复制图标，悬停或键盘聚焦时可见。原图与控件仍是兄弟节点，CSS 锚在实际图形边框，旧内核以边框坐标定位。锚标记从复制的原生 SVG 移除，图形与页面原有控件保持原位。
+从当前组件根节点的 React fiber 只读查找所属回复程序，不请求会话 API、不读令牌、不替换网站钩子；查找有层数及节点数上限。没有完整程序时显示明确错误，不把静态 SVG 冒充交互导出。依赖 ChatGPT 私有 props 结构，网站升级可能需要调整。实际登录回复的程序提取尚未验收；合成组件验证不能替代该验收。
+
+运行时复用 MIT 项目 `Disdjj/intelligent-ui-demo`（固定 SHA 见 vendor README），保留来源与许可。原程序负责滑块和图形联动，离线 Worker 执行；Shale 则在既有不允许 Worker 的隔离图表 frame 内使用相同协议。未知组件明确报错。当前已覆盖滑块、常见选择控件与 SVG 的联动，不能承诺任何网站任意组件均可搬运。公式使用当前 MathML 快照，变化后找不到相同 TeX 的公式显示源码。
+
+Shale 粘贴即渲染，图表通过 `setHtmlExport` 提供当前状态的 HTML。用户点宿主文件图标后由 Shale 写入配置的附件目录，代码块原位变成 `![[附件路径.html]]`，支持撤销；脚本本身不写 Vault。HTML 无 CDN/网络依赖，控件与原程序一起保存。整段所属 DIL 程序可能包含同一回复其他组件的依赖，仅展示被复制图对应子树。请勿公开导出包含私人信息的程序。
+
+修改便携运行时时先改 `lib/interactive-export/`、`vendor/`，然后 `npm run build:copy` 更新发布的单文件。复用其他项目代码前，重新审查其 docs/design，不直接复制能力和安全假设。
 
 - Copy replies, tables and non-editable message selections as Markdown in `text/plain`.
 - Inline math uses `$...$`; display math uses compact single-line `$$...$$`. Preserve TeX `\\` row separators.
