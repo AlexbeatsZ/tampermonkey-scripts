@@ -4,7 +4,7 @@
 
 # Current State
 
-- 2026-12-01 Copy Fix 3.5.0-local 实现完整 DIL 组件复制和独立离线 HTML；与 Shale 0.1.125 的附件转换配合。27 单元及独立 Chromium 交互通过，Shale 隔离库验证原位显式引用和撤销。真实登录 ChatGPT 程序读取与 Chrome 已安装脚本待验收；不能用合成 fiber 代替实页证据。构建 `npm run build:copy`，原 name/namespace/matches/grants 不变。
+- 2026-12-01 Copy Fix 3.5.0-local 已发布并由 Mac Shale 原更新器安装（ID/开关/权限/存储保持），实现完整 DIL 组件复制和独立离线 HTML；与 Shale 0.1.125 的附件转换配合。27 单元及独立 Chromium 交互通过，Shale 隔离库验证原位显式引用和撤销。真实登录 ChatGPT 程序读取与 Chrome 已安装脚本待验收；不能用合成 fiber 代替实页证据。构建 `npm run build:copy`，原 name/namespace/matches/grants 不变。
 
 - 2026-11-30 ChatGPT Copy Fix 3.4.14-local 已发布并经日用 Mac Shale 0.1.118 原更新器安装。原生或 data URI SVG 图的右上角仅在悬停或键盘聚焦时显示 20px 复制图标。23 单元、Chrome（含定位回退）和 Shale 正式包实测图标和剪贴板，原 Raw 更新地址已回读新版。
 
