@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Copy Fix
 // @namespace    local.cgpt.mdlatex.copy
-// @version      3.4.13-local
+// @version      3.4.14-local
 // @description  Copy ChatGPT replies/tables as Markdown with compact $$ LaTeX, and embedded drawings as SVG source.
 // @author       local
 // @homepageURL  https://github.com/AlexbeatsZ/tampermonkey-scripts
@@ -989,6 +989,39 @@
     // or a native SVG node. This is real drawing source, not the component's JS.
     const graphSelector = '[data-d-component="svg"], [data-d-component="chart"] svg';
     const graphButtons = new WeakMap();
+    const graphCopyLabel = '复制 SVG 源码';
+    const anchorProperty = 'attr(data-cgpt-svg-anchor type(<custom-ident>))';
+    const useGraphAnchors = window.CSS?.supports('anchor-name', anchorProperty) && window.CSS.supports('top', 'anchor(top)');
+    let graphAnchorId = 0;
+    const graphStyles = `
+        [data-cgpt-svg-anchor] { anchor-name: ${anchorProperty}; }
+        .cgpt-copy-svg-source {
+            position: absolute; z-index: 1; box-sizing: border-box; width: 20px; height: 20px;
+            top: calc(anchor(top) + 3px); left: calc(anchor(right) - 23px);
+            color: CanvasText; background: color-mix(in srgb, Canvas 90%, CanvasText);
+            border: 0; border-radius: 4px; padding: 0; opacity: 0; pointer-events: none; cursor: pointer;
+        }
+        .cgpt-copy-svg-source::before, .cgpt-copy-svg-source::after {
+            content: ''; position: absolute; top: 4px; left: 4px; box-sizing: border-box;
+            width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 2px;
+        }
+        .cgpt-copy-svg-source::after { top: 7px; left: 7px; background: inherit; }
+        :is(img, svg):hover + .cgpt-copy-svg-source, .cgpt-copy-svg-source:is(:hover, :focus-visible) {
+            opacity: 1; pointer-events: auto;
+        }
+        .cgpt-copy-svg-source[data-copy-state="copied"] { color: #12805c; }
+        .cgpt-copy-svg-source[data-copy-state="error"] { color: #dc2626; }
+    `;
+    if (typeof CSSStyleSheet.prototype.replaceSync === 'function' && document.adoptedStyleSheets) {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(graphStyles);
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+    } else {
+        const style = document.createElement('style');
+        style.textContent = graphStyles;
+        document.head.append(style);
+    }
+
     function graphSource(graph) {
         if (graph.localName === 'img') {
             const uri = graph.getAttribute('src') || '';
@@ -1002,29 +1035,65 @@
         }
         if (graph.localName !== 'svg') return null;
         const clone = graph.cloneNode(true);
+        clone.removeAttribute('data-cgpt-svg-anchor');
         if (!clone.hasAttribute('xmlns')) clone.setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns', 'http://www.w3.org/2000/svg');
         return new XMLSerializer().serializeToString(clone);
     }
+    function positionGraphButton(graph, button) {
+        const { top, right } = graph.getBoundingClientRect();
+        button.style.top = `${top + 3}px`;
+        button.style.left = `${right - 23}px`;
+    }
     function addGraphButton(graph) {
-        if (graph.closest(MATH_SELECTOR) || graph.closest('pre, code, [contenteditable="true"]')) return;
+        if (graph.closest(MATH_SELECTOR) || graph.closest('pre, code, [contenteditable="true"]') || graph.parentElement?.closest('svg')) return;
+        const existing = graphButtons.get(graph);
         let source;
-        try { source = graphSource(graph); } catch { return; }
-        if (!source || graphButtons.get(graph)?.isConnected) return;
+        try { source = graphSource(graph); } catch { /* Invalid data URI. */ }
+        if (!source) {
+            existing?.remove();
+            graph.removeAttribute('data-cgpt-svg-anchor');
+            return;
+        }
+        if (existing?.isConnected && graph.nextElementSibling === existing) return;
+        existing?.remove();
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'cgpt-copy-svg-source';
-        button.textContent = '复制 SVG 源码';
-        button.title = '复制当前所选图形的 SVG 源码; 不包含组件交互逻辑';
-        button.style.cssText = 'align-self:flex-end;font:inherit;font-size:12px;padding:3px 8px;border:1px solid currentColor;border-radius:5px;background:transparent;color:inherit;cursor:pointer;';
+        button.setAttribute('aria-label', graphCopyLabel);
+        button.title = graphCopyLabel;
+        if (useGraphAnchors) {
+            const anchor = graph.getAttribute('data-cgpt-svg-anchor') || `--cgpt-svg-${++graphAnchorId}`;
+            graph.setAttribute('data-cgpt-svg-anchor', anchor);
+            button.style.setProperty('position-anchor', anchor);
+        } else {
+            button.style.position = 'fixed';
+            if (!existing) graph.addEventListener('pointerenter', () => {
+                const current = graphButtons.get(graph);
+                if (current?.isConnected) positionGraphButton(graph, current);
+            });
+            button.addEventListener('focus', () => positionGraphButton(graph, button));
+        }
+        let copying = false, reset;
         button.addEventListener('mousedown', event => event.preventDefault());
         button.addEventListener('click', async event => {
             event.preventDefault(); event.stopPropagation();
-            button.disabled = true;
+            if (copying) return;
+            copying = true;
+            let ok = false;
             try {
                 const current = graphSource(graph);
-                const ok = current && await writeTextToClipboard(current);
-                button.textContent = ok ? '已复制 SVG 源码' : '复制失败, 请重试';
-            } catch { button.textContent = '复制失败, 请重试'; }
-            finally { button.disabled = false; }
+                ok = current && await writeTextToClipboard(current);
+            } catch { /* A malformed current source is a copy failure. */ }
+            copying = false;
+            const label = ok ? '已复制 SVG 源码' : '复制失败，请重试';
+            button.dataset.copyState = ok ? 'copied' : 'error';
+            button.setAttribute('aria-label', label);
+            button.title = label;
+            clearTimeout(reset);
+            reset = setTimeout(() => {
+                delete button.dataset.copyState;
+                button.setAttribute('aria-label', graphCopyLabel);
+                button.title = graphCopyLabel;
+            }, 1800);
         });
         graph.after(button); graphButtons.set(graph, button);
     }
@@ -1042,6 +1111,9 @@
             else {
                 for (const node of record.addedNodes) {
                     if (node.nodeType === Node.ELEMENT_NODE && !node.matches('.cgpt-copy-svg-source')) graphQueue.add(node);
+                }
+                for (const node of record.removedNodes) {
+                    if (!node.isConnected) graphButtons.get(node)?.remove();
                 }
                 // React may remove an injected sibling while retaining its SVG.
                 if (Array.from(record.removedNodes).some(node => node.nodeType === Node.ELEMENT_NODE && node.matches('.cgpt-copy-svg-source'))) graphQueue.add(record.target);

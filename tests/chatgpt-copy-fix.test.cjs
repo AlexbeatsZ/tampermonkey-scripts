@@ -201,7 +201,10 @@ test('diagram button copies exact UTF-8 SVG and reads the current interactive op
         assert.equal(p.writes[1], next);
         assert.equal(options, 1, 'Existing diagram controls must remain native');
         assert.equal(p.document.querySelectorAll('.cgpt-copy-svg-source').length, 1);
-        assert.match(p.document.querySelector('.cgpt-copy-svg-source').textContent, /已复制 SVG/);
+        const button = p.document.querySelector('.cgpt-copy-svg-source');
+        assert.equal(button.textContent, '');
+        assert.equal(button.dataset.copyState, 'copied');
+        assert.match(button.getAttribute('aria-label'), /已复制 SVG/);
         assert.doesNotMatch(click(p).text, /复制 SVG|复制失败/);
     } finally { p.close(); }
 });
@@ -250,12 +253,12 @@ test('denied diagram clipboard writes report failure and allow retry', async () 
         p.document.execCommand = () => false;
         click(p, '.cgpt-copy-svg-source'); await copied();
         const button = p.document.querySelector('.cgpt-copy-svg-source');
-        assert.match(button.textContent, /复制失败/);
+        assert.match(button.getAttribute('aria-label'), /复制失败/);
         assert.equal(button.disabled, false);
         p.window.navigator.clipboard.writeText = async text => p.writes.push(text);
         button.click(); await copied();
         assert.equal(p.writes[0], svgSource);
-        assert.match(button.textContent, /已复制/);
+        assert.match(button.getAttribute('aria-label'), /已复制/);
     } finally { p.close(); }
 });
 
