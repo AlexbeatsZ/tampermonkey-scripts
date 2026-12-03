@@ -99,6 +99,24 @@ test('MathML annotation source is emitted once', () => {
     try { assert.equal(click(p).text, '\\(x^2\\)'); } finally { p.close(); }
 });
 
+test('reply and range copy preserve text surrounding complete Markdown tables', () => {
+    const table = '<table><thead><tr><th>Name</th><th>Value</th></tr></thead><tbody><tr><td>A\\|B</td><td><span data-math-source="x">glyph</span></td></tr></tbody></table>';
+    const p = page(currentTurn('<p id="before">Intro</p>' + table + '<p id="after">Closing.</p>' +
+        '<span data-math-source="y^2" data-math-display="true">glyph</span>'));
+    try {
+        const expectedTable = '| Name | Value |\n| --- | --- |\n| A\\|B | \\(x\\) |';
+        assert.equal(click(p).text, 'Intro\n\n' + expectedTable + '\n\nClosing.\n\\[y^2\\]');
+        assert.equal(selectionCopy(p, (range, doc) => {
+            range.setStart(doc.querySelector('#before').firstChild, 2);
+            range.setEnd(doc.querySelector('#after').firstChild, 4);
+        }).text, 'tro\n\n' + expectedTable + '\n\nClos');
+        assert.equal(selectionCopy(p, (range, doc) => {
+            range.setStart(doc.querySelector('td').firstChild, 2);
+            range.setEnd(doc.querySelector('#after').firstChild, 4);
+        }).text, expectedTable + '\n\nClos');
+    } finally { p.close(); }
+});
+
 test('enhanced renderer copies its complete source once instead of hidden originals or SVG subexpressions', () => {
     const tex = String.raw`\begin{aligned}\Delta G=t_-\big[&\mu_{\ce{H+},1}+\mu_{\ce{Cl-},1}\\&-\mu_{\ce{H+},2}-\mu_{\ce{Cl-},2}\big]\end{aligned}`;
     const p = page(currentTurn(`<span class="katex-display" data-alr-hidden><annotation encoding="application/x-tex">old</annotation></span><alr-math data-alr-display="block" data-alr-tex="${tex}"><mjx-container><span data-latex="partial">glyph</span><svg id="glyph"></svg></mjx-container><span class="alr-copy">DUPLICATE</span><button class="alr-copy-button">复制公式</button></alr-math>`));

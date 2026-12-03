@@ -4,6 +4,8 @@
 
 # Current State
 
+- 2026-12-03 Copy Fix 3.5.2-local 修复正文、表格、正文混选；脚本可作为 Advanced LaTeX Renderer 的构建输入，共用页面复制实例。29 个复制回归通过，保留旧 Raw 更新入口供过渡。
+
 - 2026-12-03 Copy Fix 3.5.1-local 已将所有公式复制输出统一为标准 LaTeX 定界符：行内 `\(...\)`、展示单行 `\[...\]`（涵盖回复按钮、表格按钮、选区复制、alr-math 宿主及原文 `$$...$$`/`\[...\]` 规范化）；`protectMarkdownBlocks` 与 `compactDisplayMathBlocks` 同步适配 `\[...\]`。28 单元、4 同步单测、语法/URL/秘密扫描及与 Renderer 0.3.7 联合的 11 项 arm64 Chrome 端到端测试通过。原 name/namespace/matches/grants 及 Raw 更新地址不变。
 
 - 2026-12-01 Copy Fix 3.5.0-local 已发布并由 Mac Shale 原更新器安装（ID/开关/权限/存储保持），实现完整 DIL 组件复制和独立离线 HTML；与 Shale 0.1.125 的附件转换配合。27 单元及独立 Chromium 交互通过，Shale 隔离库验证原位显式引用和撤销。真实登录 ChatGPT 程序读取与 Chrome 已安装脚本待验收；不能用合成 fiber 代替实页证据。构建 `npm run build:copy`，原 name/namespace/matches/grants 不变。

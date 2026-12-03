@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Copy Fix
 // @namespace    local.cgpt.mdlatex.copy
-// @version      3.5.1-local
+// @version      3.5.2-local
 // @description  Copy ChatGPT replies/tables as Markdown with compact \[...\] / \(...\) LaTeX, and complete interactive diagrams as offline HTML.
 // @author       local
 // @homepageURL  https://github.com/AlexbeatsZ/tampermonkey-scripts
@@ -17,8 +17,11 @@
 (function () {
     'use strict';
 
-    if (window.__CGPTMdLatexCopyV3411) return;
-    window.__CGPTMdLatexCopyV3411 = true;
+    const pageWindow = typeof unsafeWindow === 'undefined' ? window : unsafeWindow;
+    const root = document.documentElement;
+    if (root.hasAttribute('data-cgpt-markdown-copy') || pageWindow.__CGPTMdLatexCopyV3411) return;
+    root.setAttribute('data-cgpt-markdown-copy', '');
+    pageWindow.__CGPTMdLatexCopyV3411 = true;
 
     const INLINE_MATH_LEFT = '\\(';
     const INLINE_MATH_RIGHT = '\\)';
@@ -454,7 +457,7 @@
         if (prevKind === 'quote' && nextKind === 'quote') return 1;
 
         // 表格内部必须逐行相邻，不能在每一行之间塞空行；只在表格整体前后加空行。
-        if (prevKind === 'table' && nextKind === 'table') return 1;
+        if (prevKind === 'table' && nextKind === 'table') return originalCount > 1 ? 2 : 1;
 
         // 标题、分割线、引用块、代码块、表格：前后一个空行，即两个 \n。
         if (
@@ -518,11 +521,11 @@
         return cleanInline(text)
             .trim()
             .replace(/\n+/g, '<br>')
-            .replace(/\|/g, '\\|');
+            .replace(/(^|[^\\])((?:\\\\)*)\|/g, '$1$2\\|');
     }
 
     function serializeTable(table, ctx) {
-        const rows = Array.from(table.querySelectorAll('tr'));
+        const rows = Array.from(table.rows);
         if (!rows.length) return '';
 
         const matrix = rows.map(row =>
@@ -551,7 +554,7 @@
             lines.push(`| ${row.join(' | ')} |`);
         }
 
-        return `\n${lines.join('\n')}\n`;
+        return `\n\n${lines.join('\n')}\n\n`;
     }
 
     function serializeList(listEl, ctx, ordered) {
@@ -718,15 +721,25 @@
 
         for (let i = 0; i < selection.rangeCount; i++) {
             const range = selection.getRangeAt(i).cloneRange();
+            const firstCell = asElement(range.startContainer)?.closest('td, th');
+            const lastCell = asElement(range.endContainer)?.closest('td, th');
+            const firstTable = firstCell?.closest('table');
+            const lastTable = lastCell?.closest('table');
+            // Preserve the header and delimiters when selection crosses cells.
+            // Selection entirely inside one cell stays local.
+            if (firstCell !== lastCell) {
+                if (firstTable) range.setStartBefore(firstTable);
+                if (lastTable) range.setEndAfter(lastTable);
+            }
 
             // 如果只选中公式的一部分，扩展到整个公式节点，避免只拿到可见 HTML 层。
             const startMath = closestMathElement(range.startContainer);
-            if (startMath) {
+            if (startMath && (!firstTable || firstCell === lastCell)) {
                 try { range.setStartBefore(startMath); } catch (_) {}
             }
 
             const endMath = closestMathElement(range.endContainer);
-            if (endMath) {
+            if (endMath && (!lastTable || firstCell === lastCell)) {
                 try { range.setEndAfter(endMath); } catch (_) {}
             }
 
@@ -1059,13 +1072,21 @@ body{margin:0;padding:20px;background:Canvas;color:CanvasText;color-scheme:light
     // Read only the owning component's props. No token lookup, network request,
     // conversation-wide cache, hook replacement or function-toString export.
     function componentProgram(root) {
+        if (pageWindow !== window) {
+            // React's DOM expando belongs to the page, not the userscript realm.
+            const marker = crypto.randomUUID();
+            const selector = '[data-cgpt-dil-export="' + marker + '"]';
+            root.setAttribute('data-cgpt-dil-export', marker);
+            try { root = pageWindow.document.querySelector(selector) || root; }
+            finally { document.querySelector(selector)?.removeAttribute('data-cgpt-dil-export'); }
+        }
         const key = Object.getOwnPropertyNames(root).find(k => /^__reactFiber\$/.test(k));
         let fiber = key && root[key];
         for (let hop = 0; fiber && hop < 22; hop++, fiber = fiber.return) {
             const queue = [{ value: fiber.memoizedProps, depth: 0 }], seen = new Set();
             for (let i = 0; i < queue.length && i < 700; i++) {
                 const { value, depth } = queue[i];
-                if (!value || typeof value !== 'object' || seen.has(value) || value instanceof Node) continue;
+                if (!value || typeof value !== 'object' || seen.has(value) || value instanceof pageWindow.Node) continue;
                 seen.add(value);
                 const code = typeof value.code === 'string' ? value.code : value.compiledDil;
                 if (typeof code === 'string' && /DIL\.render\s*\(/.test(code)) {
@@ -1080,7 +1101,7 @@ body{margin:0;padding:20px;background:Canvas;color:CanvasText;color-scheme:light
             }
             // Do not climb out of this assistant turn into the conversation shell.
             const element = fiber.stateNode;
-            if (element instanceof Element && element !== root && element.matches(TURN_SELECTOR)) break;
+            if (element instanceof pageWindow.Element && element !== root && element.matches(TURN_SELECTOR)) break;
         }
         throw new Error('尚未读取到这个组件的完整交互源码，请刷新页面后重试');
     }
@@ -1227,13 +1248,13 @@ body{margin:0;padding:20px;background:Canvas;color:CanvasText;color-scheme:light
     // 清理旧脚本残留的浮动按钮。
     document.querySelectorAll('.latex-copy-btn, #__latexCopyStyle').forEach(el => el.remove());
 
-    installListeners(document);
+    installListeners(window);
 
     // 兼容可能存在的 open Shadow DOM。
     const originalAttachShadow = Element.prototype.attachShadow;
     Element.prototype.attachShadow = function (init = {}) {
-        const shadowRoot = originalAttachShadow.call(this, { ...init, mode: 'open' });
-        installListeners(shadowRoot);
+        const shadowRoot = originalAttachShadow.call(this, init);
+        if (init.mode === 'open') installListeners(shadowRoot);
         return shadowRoot;
     };
 
