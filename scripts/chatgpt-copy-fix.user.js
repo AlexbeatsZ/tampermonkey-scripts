@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         ChatGPT Copy Fix
 // @namespace    local.cgpt.mdlatex.copy
-// @version      3.5.0-local
-// @description  Copy ChatGPT replies/tables as Markdown with compact $$ LaTeX, and complete interactive diagrams as offline HTML.
+// @version      3.5.1-local
+// @description  Copy ChatGPT replies/tables as Markdown with compact \[...\] / \(...\) LaTeX, and complete interactive diagrams as offline HTML.
 // @author       local
 // @homepageURL  https://github.com/AlexbeatsZ/tampermonkey-scripts
 // @downloadURL  https://raw.githubusercontent.com/AlexbeatsZ/tampermonkey-scripts/main/scripts/chatgpt-copy-fix.user.js
@@ -20,14 +20,14 @@
     if (window.__CGPTMdLatexCopyV3411) return;
     window.__CGPTMdLatexCopyV3411 = true;
 
-    const INLINE_MATH_LEFT = '$';
-    const INLINE_MATH_RIGHT = '$';
-    const DISPLAY_MATH_LEFT = '$$';
-    const DISPLAY_MATH_RIGHT = '$$';
+    const INLINE_MATH_LEFT = '\\(';
+    const INLINE_MATH_RIGHT = '\\)';
+    const DISPLAY_MATH_LEFT = '\\[';
+    const DISPLAY_MATH_RIGHT = '\\]';
 
     /**
      * Obsidian 换行策略：
-     * - 展示公式统一压成单行：$$...$$。
+     * - 展示公式统一压成单行：\[...\]。
      * - 标题、分割线、引用块、代码块、表格：前后保留一个空行。
      * - 列表、展示公式：只保留必要断行，不额外空行。
      * - 普通正文：连续换行最多压成一个换行；单个软换行删除。
@@ -75,6 +75,7 @@
     ].join(', ');
 
     const RAW_DISPLAY_RE = /\\\[([\s\S]*?)\\\]/g;
+    const RAW_DOLLAR_DISPLAY_RE = /\$\$([\s\S]*?)\$\$/g;
     const RAW_INLINE_RE = /\\\(([\s\S]*?)\\\)/g;
 
     function isEditable(node) {
@@ -145,6 +146,7 @@
     function convertRawTexDelimiters(text) {
         return String(text)
             .replace(RAW_DISPLAY_RE, (_, body) => wrapDisplayMath(body))
+            .replace(RAW_DOLLAR_DISPLAY_RE, (_, body) => wrapDisplayMath(body))
             .replace(RAW_INLINE_RE, (_, body) => wrapInlineMath(body));
     }
 
@@ -370,7 +372,7 @@
 
     function protectMarkdownBlocks(text, transform) {
         const blocks = [];
-        const protectedText = String(text).replace(/(```[\s\S]*?```|\$\$[\s\S]*?\$\$)/g, block => {
+        const protectedText = String(text).replace(/(```[\s\S]*?```|\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$)/g, block => {
             const type = block.startsWith('```') ? 'CODE' : 'MATH';
             const token = makeProtectedToken(blocks.length, type);
             blocks.push({ token, block, type });
@@ -406,7 +408,7 @@
 
     function compactDisplayMathBlocks(text) {
         return protectCodeBlocksOnly(String(text), value => {
-            return value.replace(/\$\$([\s\S]*?)\$\$/g, (_, body) => {
+            return value.replace(/\\\[([\s\S]*?)\\\]/g, (_, body) => {
                 const compact = compactDisplayTex(body);
                 return compact ? `${DISPLAY_MATH_LEFT}${compact}${DISPLAY_MATH_RIGHT}` : '';
             });

@@ -34,7 +34,7 @@ function document(mode) {
 <main id="fixture">${body(mode)}</main><aside><h2>剪贴板实际写入</h2><pre id="result">点击回复的“复制”按钮。</pre></aside>
 <script>
 const nativeWrite = navigator.clipboard.writeText.bind(navigator.clipboard);
-navigator.clipboard.writeText = async text => { await nativeWrite(text); document.getElementById('result').textContent = text; document.getElementById('status').textContent = '复制成功 · ' + text.length + ' 字符 · ' + (text.match(/\\$\\$[^\\n]*?\\$\\$/g)||[]).length + ' 个展示公式'; };
+navigator.clipboard.writeText = async text => { await nativeWrite(text); document.getElementById('result').textContent = text; document.getElementById('status').textContent = '复制成功 · ' + text.length + ' 字符 · ' + (text.match(/\\\\\\[[^\\n]*?\\\\\\]/g)||[]).length + ' 个展示公式'; };
 document.getElementById('select-all').onclick = () => { const r=document.createRange();r.selectNodeContents(document.querySelector('[data-markdown-text-style="assistant-message"]'));const s=getSelection();s.removeAllRanges();s.addRange(r);document.getElementById('status').textContent='整段已选中，请按 Ctrl+C / Cmd+C'; };
 document.getElementById('select-math').onclick = () => { const n=document.querySelector('[data-math-display="true"] .katex-html span:last-child');if(!n)return;const walker=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);const text=walker.nextNode();if(!text)return;const r=document.createRange();r.setStart(text,0);r.setEnd(text,Math.min(1,text.length));const s=getSelection();s.removeAllRanges();s.addRange(r);document.getElementById('status').textContent='公式局部已选中，请按 Ctrl+C / Cmd+C'; };
 </script><script src="/copy-fix.js"></script></html>`;

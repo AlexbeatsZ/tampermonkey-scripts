@@ -13,7 +13,7 @@ Shale 粘贴即渲染，图表通过 `setHtmlExport` 提供当前状态的 HTML�
 修改便携运行时时先改 `lib/interactive-export/`、`vendor/`，然后 `npm run build:copy` 更新发布的单文件。复用其他项目代码前，重新审查其 docs/design，不直接复制能力和安全假设。
 
 - Copy replies, tables and non-editable message selections as Markdown in `text/plain`.
-- Inline math uses `$...$`; display math uses compact single-line `$$...$$`. Preserve TeX `\\` row separators.
+- 2026-12-03 / 3.5.1-local：Inline math uses `\(...\)`; display math uses compact single-line `\[...\]`. Preserve TeX `\\` row separators. Raw `$$...$$` display blocks outside code are normalized to compact `\[...\]`, and `protectMarkdownBlocks` protects both `\[...\]` and `$$...$$`.
 - Keep one blank line around headings, horizontal rules, blockquotes, code and tables. Keep only necessary line breaks around lists and display math. Collapse prose soft breaks using the user's existing Obsidian policy.
 - Code content and nested-list indentation survive whitespace normalization. DOM text is already entity-decoded; do not parse serialized Markdown as HTML.
 - Leave code-copy buttons, editable selections and unrelated copy controls to their native handlers.
