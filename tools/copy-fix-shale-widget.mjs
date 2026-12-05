@@ -39,10 +39,10 @@ try {
     const frame = page.frameLocator('.main-pane .interactive-js-frame');
     await expect(frame.locator('#interactive-root')).toHaveAttribute('data-export-state', 'ready', { timeout: 35000 });
     await expect(frame.locator('input[type=range]')).toHaveValue('0.52');
-    const before = await frame.locator('img').getAttribute('src');
+    const before = await frame.locator('[data-d-component=svg]').innerHTML();
     await frame.locator('input[type=range]').fill('0.1');
     await frame.locator('input[type=range]').dispatchEvent('input');
-    await expect(frame.locator('img')).not.toHaveAttribute('src', before);
+    await expect.poll(()=>frame.locator('[data-d-component=svg]').innerHTML()).not.toBe(before);
     await expect(frame.locator('#interactive-root')).toContainText('0.10');
     if (process.env.COPY_FIX_CONVERT) {
         const button=page.getByRole('button',{name:'转为 HTML 附件并保留显式引用',exact:true});
@@ -56,9 +56,9 @@ try {
         const embedded=page.frameLocator('.main-pane .html-attachment-frame');
         await expect(embedded.locator('#interactive-root')).toHaveAttribute('data-export-state','ready');
         await expect(embedded.locator('input[type=range]')).toHaveValue('0.1');
-        const after=await embedded.locator('img').getAttribute('src');
+        const after=await embedded.locator('[data-d-component=svg]').innerHTML();
         await embedded.locator('input[type=range]').fill('0.3');await embedded.locator('input[type=range]').dispatchEvent('input');
-        await expect(embedded.locator('img')).not.toHaveAttribute('src',after);
+        await expect.poll(()=>embedded.locator('[data-d-component=svg]').innerHTML()).not.toBe(after);
         await page.locator('.main-pane .cm-editor .cm-content').click();
         await page.keyboard.press(`${process.platform==='darwin'?'Meta':'Control'}+s`);
         await expect.poll(()=>fs.readFile(path.join(vault,'Graph.md'),'utf8')).toContain('![[attachments/'+saved+']]');
