@@ -4,6 +4,8 @@
 
 # Current State
 
+- 2026-12-05: README 顶部提供当前四脚本与 Android 模块的统一目录和稳定安装链接。Mac Chrome/OMEN/ROG 四脚本已迁移；Windows 旧 Copy Fix 停用。平板模块 0.2.0 已验收，平板 JS 管理入口与 Mac Shale 0.4.0 更新待解锁/确认入口；手机明确跳过。
+
 - 2026-12-05: Dark Mode / Chaoxing Plus 独立发布至 `AlexbeatsZ/dark-mode` / `AlexbeatsZ/chaoxing-plus`；本仓库旧入口仅桥接新更新地址，其他脚本保留。
 
 - 2026-12-04 Copy Fix 3.5.3-local已发布（单资产Release469998422）：透明前景线条按钮、原生SVG继承字体/颜色、数学TeX元数据和透明HTML外层；29复制/4同步、离线交互及Shale0.2.6最终包转换/撤销通过。已整合Renderer0.3.10并经Mac Shale原更新器安装；Chrome/Tampermonkey现有安装未代验。
