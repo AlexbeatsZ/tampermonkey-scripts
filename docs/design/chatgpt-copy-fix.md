@@ -46,3 +46,7 @@ Capture the click before React's native turn handler, stop propagation only when
 `node tools/copy-fix-browser-fixture.cjs` serves a synthetic fixture at `http://127.0.0.1:18367`. The optional `--live <temporary DOM file>` replays a captured turn locally. Read the actual Chrome clipboard after reply/table button clicks and real Ctrl+C; a programmatic `execCommand('copy')` can return without changing the clipboard when the page is not focused.
 
 Do not publish a captured conversation or clipboard contents. A DOM replay proves conversion and browser clipboard behavior, but installation and the userscript manager's execution context still require refreshing ChatGPT after updating the installed script.
+
+## 2026-12-04 透明工具按钮和便携SVG
+
+复制/导出角落按钮只显示随页面前景色的线条，不使用底板或外框。便携播放器的SVG工厂使用稳定容器内的原生SVG，让currentColor和字体从所在HTML继承；状态更新只替换该容器内容。数学容器保留原始TeX属性供Shale的既有原生渲染器排版，离线独立HTML继续保留MathML。导出文档外层透明、无固定最小高度。复用到其他项目时重新审查docs/design，不直接复制宿主能力或配色规则。

@@ -4,6 +4,8 @@
 
 # Current State
 
+- 2026-12-04 Copy Fix 3.5.3-local准备：透明前景线条按钮、原生SVG继承字体/颜色、数学TeX元数据和透明HTML外层；29复制/4同步与离线交互浏览器通过。Shale正式包和发布安装尚待验证。
+
 - 2026-12-03 Copy Fix 3.5.2-local 修复正文、表格、正文混选；脚本可作为 Advanced LaTeX Renderer 的构建输入，共用页面复制实例。29 个复制回归通过，保留旧 Raw 更新入口供过渡。
 
 - 2026-12-03 Copy Fix 3.5.1-local 已将所有公式复制输出统一为标准 LaTeX 定界符：行内 `\(...\)`、展示单行 `\[...\]`（涵盖回复按钮、表格按钮、选区复制、alr-math 宿主及原文 `$$...$$`/`\[...\]` 规范化）；`protectMarkdownBlocks` 与 `compactDisplayMathBlocks` 同步适配 `\[...\]`。28 单元、4 同步单测、语法/URL/秘密扫描及与 Renderer 0.3.7 联合的 11 项 arm64 Chrome 端到端测试通过。原 name/namespace/matches/grants 及 Raw 更新地址不变。
