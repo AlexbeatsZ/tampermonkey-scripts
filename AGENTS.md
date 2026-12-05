@@ -4,7 +4,7 @@
 
 # Current State
 
-- 2026-12-05: README 顶部提供当前四脚本与 Android 模块的统一目录和稳定安装链接。Mac Chrome/OMEN/ROG 四脚本已迁移；Windows 旧 Copy Fix 停用。平板模块 0.2.0 已验收，平板 JS 管理入口与 Mac Shale 0.4.0 更新待解锁/确认入口；手机明确跳过。
+- 2026-12-05: README 顶部提供当前四脚本与 Android 模块的统一目录和稳定安装链接。Mac Chrome/OMEN/ROG 四脚本已迁移；Windows 旧 Copy Fix 停用。平板模块 0.2.0 已验收，Mac/OMEN Shale 已迁移整合版0.4.0，平板ChromeXt四项新版本已回读且私有同步保留；手机明确跳过。
 
 - 2026-12-05: Dark Mode / Chaoxing Plus 独立发布至 `AlexbeatsZ/dark-mode` / `AlexbeatsZ/chaoxing-plus`；本仓库旧入口仅桥接新更新地址，其他脚本保留。
 
