@@ -4,6 +4,8 @@
 
 # Current State
 
+- 2026-12-05: Dark Mode / Chaoxing Plus 独立发布至 `AlexbeatsZ/dark-mode` / `AlexbeatsZ/chaoxing-plus`；本仓库旧入口仅桥接新更新地址，其他脚本保留。
+
 - 2026-12-04 Copy Fix 3.5.3-local已发布（单资产Release469998422）：透明前景线条按钮、原生SVG继承字体/颜色、数学TeX元数据和透明HTML外层；29复制/4同步、离线交互及Shale0.2.6最终包转换/撤销通过。已整合Renderer0.3.10并经Mac Shale原更新器安装；Chrome/Tampermonkey现有安装未代验。
 
 - 2026-12-03 Copy Fix 3.5.2-local 修复正文、表格、正文混选；脚本可作为 Advanced LaTeX Renderer 的构建输入，共用页面复制实例。29 个复制回归通过，保留旧 Raw 更新入口供过渡。

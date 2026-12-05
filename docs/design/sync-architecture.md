@@ -56,3 +56,10 @@ Translator derives its remote data exclusively from non-global rules whose `tran
 - Public files contain no token formats or private/Tailscale IP addresses; the only sync address embedded in Dark Model is the default loopback `127.0.0.1:17892`. `@connect ts.net` covers MagicDNS, and `@connect *` lets Tampermonkey prompt for any other host the user enters.
 - Every local script has public `@updateURL` and `@downloadURL` metadata pointing to its own stable Raw file on `main`. Increment `@version` when publishing an update. Preserve the installed name and namespace so existing installations can be updated in place. Translator's catalog entry points to its existing publisher.
 - ROG health and the Dark Model endpoint are verified, via loopback and the tailnet FQDN, after server deployment.
+
+## 2026-12 distribution split
+
+Dark Mode and Chaoxing Plus are now maintained in `AlexbeatsZ/dark-mode` and
+`AlexbeatsZ/chaoxing-plus`. Legacy Raw entries keep their original installed identity
+and executable body, but announce the canonical update/download URLs. Other scripts
+remain in this repository. Existing GM storage and sync endpoints are unchanged.

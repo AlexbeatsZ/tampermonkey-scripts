@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         超星下载助手
 // @namespace    local.chaoxing.courseware
-// @version      1.1.1
+// @version      1.1.2
 // @description  下载当前章节的 PDF 课件。
-// @homepageURL  https://github.com/AlexbeatsZ/tampermonkey-scripts
-// @source       https://github.com/AlexbeatsZ/tampermonkey-scripts/blob/main/scripts/chaoxing-download-helper.user.js
-// @supportURL   https://github.com/AlexbeatsZ/tampermonkey-scripts/issues
-// @downloadURL  https://raw.githubusercontent.com/AlexbeatsZ/tampermonkey-scripts/main/scripts/chaoxing-download-helper.user.js
-// @updateURL    https://raw.githubusercontent.com/AlexbeatsZ/tampermonkey-scripts/main/scripts/chaoxing-download-helper.user.js
+// @homepageURL  https://github.com/AlexbeatsZ/chaoxing-plus
+// @source       https://github.com/AlexbeatsZ/chaoxing-plus/blob/main/chaoxing-plus.user.js
+// @supportURL   https://github.com/AlexbeatsZ/chaoxing-plus/issues
+// @downloadURL  https://raw.githubusercontent.com/AlexbeatsZ/chaoxing-plus/main/chaoxing-plus.user.js
+// @updateURL    https://raw.githubusercontent.com/AlexbeatsZ/chaoxing-plus/main/chaoxing-plus.user.js
 // @match        https://*.chaoxing.com/*mycourse/studentstudy*
 // @match        https://*.chaoxing.com/*mycourse/teacherstudy*
 // @match        https://*.chaoxing.com/*screen/*
@@ -19,6 +19,9 @@
 // @connect      *.cldisk.com
 // @run-at       document-idle
 // @license      MIT
+// @name:en      Chaoxing Plus
+// @name:zh-CN   Chaoxing Plus
+// @author       AlexbeatsZ
 // ==/UserScript==
 
 (() => {
