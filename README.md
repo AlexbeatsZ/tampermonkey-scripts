@@ -9,7 +9,7 @@
 | 名称 | 仓库 | 版本 | 安装入口 |
 | --- | --- | --- | --- |
 | Site Timezone | [site-timezone](https://github.com/AlexbeatsZ/site-timezone) | 1.0.1 | [安装](https://raw.githubusercontent.com/AlexbeatsZ/site-timezone/main/site-timezone.user.js) |
-| AI Chat Enhancer | [ai-chat-enhancer](https://github.com/AlexbeatsZ/ai-chat-enhancer) | 0.4.1 | [安装整合版](https://github.com/AlexbeatsZ/ai-chat-enhancer/releases/latest/download/ai-chat-enhancer.user.js) |
+| AI Chat Enhancer | [ai-chat-enhancer](https://github.com/AlexbeatsZ/ai-chat-enhancer) | 0.5.0 | [安装整合版](https://github.com/AlexbeatsZ/ai-chat-enhancer/releases/latest/download/ai-chat-enhancer.user.js) |
 | Dark Mode | [dark-mode](https://github.com/AlexbeatsZ/dark-mode) | 2.1.5-dr4.9.128 | [安装](https://raw.githubusercontent.com/AlexbeatsZ/dark-mode/main/dark-mode.user.js) |
 | Chaoxing Plus | [chaoxing-plus](https://github.com/AlexbeatsZ/chaoxing-plus) | 1.1.3 | [安装](https://raw.githubusercontent.com/AlexbeatsZ/chaoxing-plus/main/chaoxing-plus.user.js) |
 
@@ -36,15 +36,13 @@ Copy Fix 3.5.0-local 的图形右上角为悬停显示的复制图标。点击�
 当前版本 `1.1.3`，独立维护于 `AlexbeatsZ/chaoxing-plus`。保留原章节课件识别、PDF 下载/打开和章节切换清理逻辑，只迁移发布元数据与名称。
 已有条目覆盖更新后保存新的主页、源码、问题反馈、更新检查和下载地址，后续从独立仓库更新。
 
-## AI Conversation Navigator 独立维护版
+## AI Conversation Navigator：ChatGPT 已归入整合版
 
-AI Conversation Navigator 由 AlexbeatsZ 在本仓库独立维护，当前版本为 `103.0.0-local`。本轮优先更新 ChatGPT：MD3 明暗自适应面板、我的提问目录、文本/附件搜索、图片数量与纯图片问题、书签、上一条/下一条以及按需补全历史。默认收起，点击右侧按钮或按 `Alt+Shift+N` 打开。ChatGPT dot 页面跳过，其他网站继续使用原适配。
+从 `103.1.0-local` 开始，独立导航器在ChatGPT不再运行，避免与AI Chat Enhancer的灰色提问侧栏重复；其他网站沿用原适配。导航源码和回归已迁至 `AlexbeatsZ/ai-chat-enhancer`，以后只更新增强脚本即可取得ChatGPT导航、公式和复制功能。
 
-图片加载失败的占位消息仍会进入目录；未发送的图片草稿不会进入目录。普通输入和回复更新不会触发导航滚动。长对话首次可用“补全目录”读取当前网站能加载的历史，完成后恢复阅读位置；继续输入或手动滚动会停止补全。
+AI Chat Enhancer 0.5.0采用灰色MD3细长面板和右侧折叠窄栏，不注册导航快捷键。已有增强脚本优先在原条目检查更新；0.4.0或更早身份直接安装时用Release的 `chatgpt-advanced-latex-renderer.user.js`，canonical 0.4.1或新安装用 `ai-chat-enhancer.user.js`。这些资产运行功能相同，保留不同安装身份，避免被误认为新脚本。不要同时安装两条增强脚本。
 
-脚本的主页、源码、问题反馈、更新检查和下载地址均指向本仓库。`@namespace https://greasyfork.org` 仅保留为已有安装的兼容标识，不是更新地址；脚本名称和旧书签读取继续沿用，新版在目录完整后把数字书签迁移到稳定消息 ID，保留五天有效期，便于覆盖更新。已使用本仓库更新地址的设备可直接在篡改猴中检查更新；其他设备通过上方安装链接覆盖现有脚本一次，再确认脚本设置中的更新地址为本仓库 Raw 地址。
-
-发布与兼容约定见 [导航器设计](docs/design/ai-conversation-navigator.md)。
+独立导航器本身保留原name、namespace和Raw更新地址；无需新装导航器。独立导航器的GM书签不会自动跨条目读取。旧实现背景与迁移见 [导航器设计](docs/design/ai-conversation-navigator.md)。
 
 ## Translator / Dark Model multi-device sync
 

@@ -6,7 +6,7 @@
 
 - 2026-12-06 Copy Fix 3.5.4-local：无SVG的slider/select等控件卡片新增同一复制入口；box size与字面背景色及SVG原宽度保留。29复制回归及离线控件/再导出联动通过；实际晶格HTML副本五个10px图例圆点恢复。真实对话旧SVG可复制、两类纯控件无入口已复现；合并脚本安装实页复验待完成。
 
-- 2026-12-06: AI Conversation Navigator `103.0.0-local` adds the MD3 ChatGPT-only runtime; Gemini/Claude and other sites retain legacy adapters per user scope. Edit `lib/conversation-navigator.js`, then `npm run build:navigator`; do not edit its generated region in the standalone script. Modern `data-accepted-prompt-id` and legacy user-role markup are supported; `role="img"` failure placeholders count as pictures. Whole virtual windows may disappear, so retain an ordered ID cache and use the explicit history sweep to complete it. `/dot` and `/dots` are excluded both at install and SPA runtime. 19 DOM / 16 Chromium interaction checks pass; actual Tampermonkey installation is not yet verified. Design: `docs/design/ai-conversation-navigator.md`.
+- 2026-12-06: 用户要求ChatGPT导航整合到AI Chat Enhancer，并改为灰色细长/右侧折叠栏、无导航快捷键。独立导航器103.1.0-local在ChatGPT直接退出，其他旧适配不变。源码/测试已迁至 `AlexbeatsZ/ai-chat-enhancer` 的 `vendor/conversation-navigator.js` 和 `docs/design/conversation-navigation.md`；本仓库不再维护ChatGPT导航副本。安装身份和Raw入口保留以更新旧条目。
 
 - 2026-12-05: README 顶部提供当前四脚本与 Android 模块的统一目录和稳定安装链接。Mac Chrome/OMEN/ROG 四脚本已迁移；Windows 旧 Copy Fix 停用。平板模块 0.2.0 已验收，Mac/OMEN Shale 已迁移整合版0.4.0，平板ChromeXt四项新版本已回读且私有同步保留；用户随后授权手机与平板删除旧身份后重装；当前四 JS 版本为 Site1.0.1、AI0.4.1、Dark2.1.5-dr4.9.128、Chaoxing1.1.3，两端原生模块0.2.0。正式基础 @name、namespace 与源头一致；Dark 移动私有下载入口亦为 dark-mode.user.js。
 
@@ -65,7 +65,6 @@
 
 # Build / Run / Test
 
-- Navigator: `npm run build:navigator`, `npm run test:navigator`, `npm run test:navigator:browser`. Browser tests use isolated headless Chromium, falling back to installed Chrome. Set `ACN_OUTPUT_DIR` for synthetic preview HTML/PNGs; private conversation captures must never be committed.
 
 - Portable diagram checks: `node tools/copy-fix-interactive-browser.mjs`; final Shale package: `COPY_FIX_CONVERT=1 node tools/copy-fix-shale-widget.mjs <exe>`. These use synthetic programs and isolated profiles/Vaults.
 - Install isolated test dependencies with `npm ci`; copy regressions: `npm run test:copy`.
