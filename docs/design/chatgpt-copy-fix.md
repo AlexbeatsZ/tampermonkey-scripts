@@ -50,3 +50,9 @@ Do not publish a captured conversation or clipboard contents. A DOM replay prove
 ## 2026-12-04 透明工具按钮和便携SVG
 
 复制/导出角落按钮只显示随页面前景色的线条，不使用底板或外框。便携播放器的SVG工厂使用稳定容器内的原生SVG，让currentColor和字体从所在HTML继承；状态更新只替换该容器内容。数学容器保留原始TeX属性供Shale的既有原生渲染器排版，离线独立HTML继续保留MathML。导出文档外层透明、无固定最小高度。复用到其他项目时重新审查docs/design，不直接复制宿主能力或配色规则。
+
+## 2026-12-06 控件入口与字面样式
+
+真实无机化学对话中的“结合选择性的数量级”和“氧缺陷与平均Cu氧化态”有slider但无SVG，不能只扫描绘图节点。无绘图的控件最近box/card提供同一复制入口，保存所属组件tag/序号，在原程序树定位子树，完整程序/常量及当前值仍沿原协议；不把DOM快照当作联动程序。SVG入口仍沿原graphIndex/cardDepth，避免改变既有图的选择。
+
+实际晶格样本使用box size=10px/background=#478CCB等字面属性画图例。便携渲染器必须处理size双向尺寸及字面颜色，状态更新清除旧值。SVG外层遵守原width，不能把原44%同行图全部拉为100%。样本原文留在临时夹具，不进入公开仓库。

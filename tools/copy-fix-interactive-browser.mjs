@@ -67,5 +67,25 @@ try{
  const vectorImg=v.locator('[data-d-component=svg]'),vectorBefore=await vectorImg.innerHTML();
  await v.locator('input[type=range]').fill('0.3');await v.locator('input[type=range]').dispatchEvent('input');
  await expect.poll(()=>vectorImg.innerHTML()).not.toBe(vectorBefore);
- console.log(JSON.stringify({pass:true,offlineSlider:'0.52 → 0.1',svgChanged:true,widget:true,svgTree:true,conversionState:true,errors}));
+ // A control card without any drawing still exports its complete program and current value.
+ const controlProgram={...fixture.program,code:fixture.program.code.replace('__dil.jsx("svg",{content:svg})','__dil.jsx("row",null,__dil.jsx("box",{size:"10px",radius:"full",background:"#478CCB"}),__dil.jsx("caption",null,"legend"))')};
+ await p.goto('https://chatgpt.com/');
+ await p.evaluate(program=>{
+   const image=document.querySelector('img');image.remove();
+   document.querySelector('[data-dil-response]').__reactFiber$fixture={memoizedProps:{compiled:program},return:null};
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}});
+ },controlProgram);
+ await p.addScriptTag({content:source});
+ const controlButton=p.locator('.cgpt-copy-control-source');await expect(controlButton).toHaveCount(1);
+ await controlButton.click({force:true,modifiers:['Alt']});await expect(controlButton).toHaveAttribute('data-copy-state','copied');
+ const controlHtml=await p.evaluate(()=>window.copied),controlPath=path.join(scratch,'controls.html');await writeFile(controlPath,controlHtml);
+ const controls=await ctx.newPage();await controls.goto(pathToFileURL(controlPath).href);
+ await expect(controls.locator('#interactive-root')).toHaveAttribute('data-export-state','ready');
+ await expect(controls.locator('input[type=range]')).toHaveValue('0.52');
+ await controls.locator('input[type=range]').fill('0.25');await controls.locator('input[type=range]').dispatchEvent('input');
+ await expect(controls.locator('#interactive-root')).toContainText('0.25');
+ const dot=controls.locator('[data-d-component=box]').last();
+ const style=await dot.evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,color:getComputedStyle(e).backgroundColor}));
+ if(style.width!==10||style.height!==10||style.color!=='rgb(71, 140, 203)')throw new Error('Legend dot missing: '+JSON.stringify(style));
+ console.log(JSON.stringify({pass:true,offlineSlider:'0.52 → 0.1',svgChanged:true,widget:true,svgTree:true,conversionState:true,controlOnly:true,legendDot:style,errors}));
 }finally{await browser.close();await rm(scratch,{recursive:true,force:true})}

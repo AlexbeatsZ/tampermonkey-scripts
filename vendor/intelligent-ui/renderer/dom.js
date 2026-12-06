@@ -54,7 +54,13 @@ export function cls(base, ...pairs) {
 /** Applied to every component: the stable marker plus universal sizing props. */
 export function applyCommon(node, props) {
   node.setAttribute('data-d-component', props.__tag);
-  node.style.width = length(props.width);
+  node.style.width = length(props.width ?? props.size);
+  node.style.height = length(props.height ?? props.size);
+  node.style.minWidth = length(props.minWidth);
+  node.style.maxWidth = length(props.maxWidth);
+  node.style.flexShrink = props.shrink === false || props.size ? '0' : '';
+  // Literal colors are valid DIL props too; token backgrounds remain in the stylesheet.
+  node.style.background = props.background && CSS.supports('color', String(props.background)) ? String(props.background) : '';
   node.style.display = props.hidden ? 'none' : '';
 }
 

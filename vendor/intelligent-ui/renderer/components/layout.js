@@ -21,7 +21,7 @@ function flexBox(direction) {
       node.style.gap = space(p.gap);
       node.style.padding = space(p.padding);
       node.style.flex = p.flex && p.flex !== true ? String(p.flex) : '';
-      node.style.height = length(p.height);
+      node.style.height = length(p.height ?? p.size);
     }
     update(props);
     return { node, update };
