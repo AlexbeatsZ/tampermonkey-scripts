@@ -2,6 +2,9 @@
   "name": "tampermonkey-scripts",
   "private": true,
   "scripts": {
+    "build:navigator": "node tools/build-navigator.cjs",
+    "test:navigator": "node --test tests/conversation-navigator.test.cjs",
+    "test:navigator:browser": "node tools/navigator-browser.cjs",
     "test:copy": "node --test tests/chatgpt-copy-fix.test.cjs",
     "build:copy": "node tools/build-interactive-export.cjs"
   },

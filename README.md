@@ -24,7 +24,7 @@ Android ChatGPT 模块同名 **AI Chat Enhancer**，位于私有 [ai-chat-enhanc
 [0.2.0 签名 APK](https://github.com/AlexbeatsZ/ai-chat-enhancer-xposed/releases/latest/download/ai-chat-enhancer-xposed-release.apk) 沿用原包名和签名。
 浏览器脚本与原生 App 模块分别安装。用户随后授权手机与平板删旧重装。两端采用正式基础名称和 canonical namespace；浏览器四脚本版本如上，原生模块均为签名正式 0.2.0。Dark Mode 移动端私有分发文件同样为 `dark-mode.user.js`，保留既有私有认证和同步后端。
 
-其他历史脚本仍由原项目维护：[AI Conversation Navigator](https://raw.githubusercontent.com/AlexbeatsZ/tampermonkey-scripts/main/scripts/ai-conversation-navigator.user.js)。
+提问导航脚本：[AI Conversation Navigator](https://raw.githubusercontent.com/AlexbeatsZ/tampermonkey-scripts/main/scripts/ai-conversation-navigator.user.js)。
 LinkSwift 不属于本仓库和本轮四脚本迁移范围。Translator 的历史实现保留供查阅，当前同步服务仅服务 Dark Mode。
 
 ## ChatGPT 交互图
@@ -38,9 +38,11 @@ Copy Fix 3.5.0-local 的图形右上角为悬停显示的复制图标。点击�
 
 ## AI Conversation Navigator 独立维护版
 
-AI Conversation Navigator 由 AlexbeatsZ 在本仓库独立维护。当前版本为 `102.0.2-local`，以现有定制脚本为发布基线，之后的修改与版本发布由本仓库管理。功能包括默认收起的深色悬浮导航面板、对话书签、AI Studio 用户轮次过滤和 Arena 滚动控制。
+AI Conversation Navigator 由 AlexbeatsZ 在本仓库独立维护，当前版本为 `103.0.0-local`。本轮优先更新 ChatGPT：MD3 明暗自适应面板、我的提问目录、文本/附件搜索、图片数量与纯图片问题、书签、上一条/下一条以及按需补全历史。默认收起，点击右侧按钮或按 `Alt+Shift+N` 打开。ChatGPT dot 页面跳过，其他网站继续使用原适配。
 
-脚本的主页、源码、问题反馈、更新检查和下载地址均指向本仓库。`@namespace https://greasyfork.org` 仅保留为已有安装的兼容标识，不是更新地址；脚本名称、GM 存储键和书签格式继续沿用，便于覆盖更新。已使用本仓库更新地址的设备可直接在篡改猴中检查更新；其他设备通过上方安装链接覆盖现有脚本一次，再确认脚本设置中的更新地址为本仓库 Raw 地址。
+图片加载失败的占位消息仍会进入目录；未发送的图片草稿不会进入目录。普通输入和回复更新不会触发导航滚动。长对话首次可用“补全目录”读取当前网站能加载的历史，完成后恢复阅读位置；继续输入或手动滚动会停止补全。
+
+脚本的主页、源码、问题反馈、更新检查和下载地址均指向本仓库。`@namespace https://greasyfork.org` 仅保留为已有安装的兼容标识，不是更新地址；脚本名称和旧书签读取继续沿用，新版在目录完整后把数字书签迁移到稳定消息 ID，保留五天有效期，便于覆盖更新。已使用本仓库更新地址的设备可直接在篡改猴中检查更新；其他设备通过上方安装链接覆盖现有脚本一次，再确认脚本设置中的更新地址为本仓库 Raw 地址。
 
 发布与兼容约定见 [导航器设计](docs/design/ai-conversation-navigator.md)。
 

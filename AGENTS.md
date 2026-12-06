@@ -4,6 +4,8 @@
 
 # Current State
 
+- 2026-12-06: AI Conversation Navigator `103.0.0-local` adds the MD3 ChatGPT-only runtime; Gemini/Claude and other sites retain legacy adapters per user scope. Edit `lib/conversation-navigator.js`, then `npm run build:navigator`; do not edit its generated region in the standalone script. Modern `data-accepted-prompt-id` and legacy user-role markup are supported; `role="img"` failure placeholders count as pictures. Whole virtual windows may disappear, so retain an ordered ID cache and use the explicit history sweep to complete it. `/dot` and `/dots` are excluded both at install and SPA runtime. 19 DOM / 16 Chromium interaction checks pass; actual Tampermonkey installation is not yet verified. Design: `docs/design/ai-conversation-navigator.md`.
+
 - 2026-12-05: README 顶部提供当前四脚本与 Android 模块的统一目录和稳定安装链接。Mac Chrome/OMEN/ROG 四脚本已迁移；Windows 旧 Copy Fix 停用。平板模块 0.2.0 已验收，Mac/OMEN Shale 已迁移整合版0.4.0，平板ChromeXt四项新版本已回读且私有同步保留；用户随后授权手机与平板删除旧身份后重装；当前四 JS 版本为 Site1.0.1、AI0.4.1、Dark2.1.5-dr4.9.128、Chaoxing1.1.3，两端原生模块0.2.0。正式基础 @name、namespace 与源头一致；Dark 移动私有下载入口亦为 dark-mode.user.js。
 
 - 2026-12-05: Dark Mode / Chaoxing Plus 独立发布至 `AlexbeatsZ/dark-mode` / `AlexbeatsZ/chaoxing-plus`；本仓库旧入口仅桥接新更新地址，其他脚本保留。
@@ -60,6 +62,8 @@
 - [ ] 用户在各设备填写相同的最小 `gist` 权限令牌与加密口令，并进行首次实机同步。
 
 # Build / Run / Test
+
+- Navigator: `npm run build:navigator`, `npm run test:navigator`, `npm run test:navigator:browser`. Browser tests use isolated headless Chromium, falling back to installed Chrome. Set `ACN_OUTPUT_DIR` for synthetic preview HTML/PNGs; private conversation captures must never be committed.
 
 - Portable diagram checks: `node tools/copy-fix-interactive-browser.mjs`; final Shale package: `COPY_FIX_CONVERT=1 node tools/copy-fix-shale-widget.mjs <exe>`. These use synthetic programs and isolated profiles/Vaults.
 - Install isolated test dependencies with `npm ci`; copy regressions: `npm run test:copy`.
