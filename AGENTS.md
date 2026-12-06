@@ -4,7 +4,7 @@
 
 # Current State
 
-- 2026-12-06 Copy Fix 3.5.4-local：无SVG的slider/select等控件卡片新增同一复制入口；box size与字面背景色及SVG原宽度保留。29复制回归及离线控件/再导出联动通过；实际晶格HTML副本五个10px图例圆点恢复。真实对话旧SVG可复制、两类纯控件无入口已复现；合并脚本安装实页复验待完成。
+- 2026-12-06 Copy Fix 3.5.4-local：无SVG的slider/select等控件卡片新增同一复制入口；box size与字面背景色及SVG原宽度保留。29复制回归及离线控件/再导出联动通过；实际晶格HTML副本五个10px图例圆点恢复。真实对话旧SVG可复制、两类纯控件无入口已复现；整合0.4.2在真实Chrome新入口Alt复制HTML成功，离线滑块0.10→0.25联动6.90→6.75/+2.167且0错误；Mac Shale原身份更新并保留6项GM值。
 
 - 2026-12-06: 用户要求ChatGPT导航整合到AI Chat Enhancer，并改为灰色细长/右侧折叠栏、无导航快捷键。独立导航器103.1.0-local在ChatGPT直接退出，其他旧适配不变。源码/测试已迁至 `AlexbeatsZ/ai-chat-enhancer` 的 `vendor/conversation-navigator.js` 和 `docs/design/conversation-navigation.md`；本仓库不再维护ChatGPT导航副本。安装身份和Raw入口保留以更新旧条目。
 
