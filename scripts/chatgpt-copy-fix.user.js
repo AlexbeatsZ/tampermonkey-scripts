@@ -1186,7 +1186,8 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
         existing?.remove();
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'cgpt-copy-svg-source' + (controlOnly ? ' cgpt-copy-control-source' : '');
-        const label = interactiveRoot(graph) ? '复制完整交互图到 Shale；Alt+点击复制 HTML；Shift+点击复制 SVG' : graphCopyLabel;
+        const label = controlOnly ? '复制完整交互控件到 Shale；Alt+点击复制 HTML'
+            : interactiveRoot(graph) ? '复制完整交互图到 Shale；Alt+点击复制 HTML；Shift+点击复制 SVG' : graphCopyLabel;
         button.setAttribute('aria-label', label);
         button.title = label;
         if (controlOnly) {
