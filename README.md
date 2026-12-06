@@ -9,9 +9,9 @@
 | 名称 | 仓库 | 版本 | 安装入口 |
 | --- | --- | --- | --- |
 | Site Timezone | [site-timezone](https://github.com/AlexbeatsZ/site-timezone) | 1.0.1 | [安装](https://raw.githubusercontent.com/AlexbeatsZ/site-timezone/main/site-timezone.user.js) |
-| AI Chat Enhancer | [ai-chat-enhancer](https://github.com/AlexbeatsZ/ai-chat-enhancer) | 0.4.0 | [安装整合版](https://github.com/AlexbeatsZ/ai-chat-enhancer/releases/latest/download/ai-chat-enhancer.user.js) |
-| Dark Mode | [dark-mode](https://github.com/AlexbeatsZ/dark-mode) | 2.1.4-dr4.9.128 | [安装](https://raw.githubusercontent.com/AlexbeatsZ/dark-mode/main/dark-mode.user.js) |
-| Chaoxing Plus | [chaoxing-plus](https://github.com/AlexbeatsZ/chaoxing-plus) | 1.1.2 | [安装](https://raw.githubusercontent.com/AlexbeatsZ/chaoxing-plus/main/chaoxing-plus.user.js) |
+| AI Chat Enhancer | [ai-chat-enhancer](https://github.com/AlexbeatsZ/ai-chat-enhancer) | 0.4.1 | [安装整合版](https://github.com/AlexbeatsZ/ai-chat-enhancer/releases/latest/download/ai-chat-enhancer.user.js) |
+| Dark Mode | [dark-mode](https://github.com/AlexbeatsZ/dark-mode) | 2.1.5-dr4.9.128 | [安装](https://raw.githubusercontent.com/AlexbeatsZ/dark-mode/main/dark-mode.user.js) |
+| Chaoxing Plus | [chaoxing-plus](https://github.com/AlexbeatsZ/chaoxing-plus) | 1.1.3 | [安装](https://raw.githubusercontent.com/AlexbeatsZ/chaoxing-plus/main/chaoxing-plus.user.js) |
 
 AI Chat Enhancer 已整合公式增强与 Copy Fix，展示公式有带定界符和纯 TeX 两个复制按钮。
 使用整合版的设备停用独立 ChatGPT Copy Fix，Shale 只使用整合版。
@@ -22,7 +22,7 @@ OMEN 原超星条目可从 [旧名称迁移入口](https://raw.githubusercontent
 
 Android ChatGPT 模块同名 **AI Chat Enhancer**，位于私有 [ai-chat-enhancer-xposed](https://github.com/AlexbeatsZ/ai-chat-enhancer-xposed)；
 [0.2.0 签名 APK](https://github.com/AlexbeatsZ/ai-chat-enhancer-xposed/releases/latest/download/ai-chat-enhancer-xposed-release.apk) 沿用原包名和签名。
-浏览器脚本与原生 App 模块分别安装。本轮仅迁移平板，手机暂不迁移。
+浏览器脚本与原生 App 模块分别安装。用户随后授权手机与平板删旧重装。两端采用正式基础名称和 canonical namespace；浏览器四脚本版本如上，原生模块均为签名正式 0.2.0。Dark Mode 移动端私有分发文件同样为 `dark-mode.user.js`，保留既有私有认证和同步后端。
 
 其他历史脚本仍由原项目维护：[AI Conversation Navigator](https://raw.githubusercontent.com/AlexbeatsZ/tampermonkey-scripts/main/scripts/ai-conversation-navigator.user.js)。
 LinkSwift 不属于本仓库和本轮四脚本迁移范围。Translator 的历史实现保留供查阅，当前同步服务仅服务 Dark Mode。
@@ -33,7 +33,7 @@ Copy Fix 3.5.0-local 的图形右上角为悬停显示的复制图标。点击�
 
 ## Chaoxing Plus
 
-当前版本 `1.1.2`，独立维护于 `AlexbeatsZ/chaoxing-plus`。保留原章节课件识别、PDF 下载/打开和章节切换清理逻辑，只迁移发布元数据与名称。
+当前版本 `1.1.3`，独立维护于 `AlexbeatsZ/chaoxing-plus`。保留原章节课件识别、PDF 下载/打开和章节切换清理逻辑，只迁移发布元数据与名称。
 已有条目覆盖更新后保存新的主页、源码、问题反馈、更新检查和下载地址，后续从独立仓库更新。
 
 ## AI Conversation Navigator 独立维护版
