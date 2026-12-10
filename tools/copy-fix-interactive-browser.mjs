@@ -129,6 +129,38 @@ try{
  const dot=controls.locator('[data-d-component=box]').last();
  const style=await dot.evaluate(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,color:getComputedStyle(e).backgroundColor}));
  if(style.width!==10||style.height!==10||style.color!=='rgb(71, 140, 203)')throw new Error('Legend dot missing: '+JSON.stringify(style));
+
+ // Pure box/icon hierarchy is exported through the real button and reopens offline.
+ await p.goto('https://chatgpt.com/');
+ await p.setContent(fixture.layoutHtml);
+ await p.evaluate(program=>{
+   document.querySelector('[data-dil-response]').__reactFiber$fixture={memoizedProps:{compiled:program},return:null};
+   Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}});
+ },fixture.layoutProgram);
+ await p.addScriptTag({content:source});
+ const layoutButton=p.locator('[data-cgpt-layout-export] > .cgpt-copy-svg-source');
+ await expect(layoutButton).toHaveCount(1);
+ await p.locator('[data-cgpt-layout-export]').hover();
+ await layoutButton.click({modifiers:['Alt']});
+ await expect(layoutButton).toHaveAttribute('data-copy-state','copied');
+ const layoutPath=path.join(scratch,'layout.html');await writeFile(layoutPath,await p.evaluate(()=>window.copied));
+ const layoutPage=await ctx.newPage();await layoutPage.goto(pathToFileURL(layoutPath).href);
+ await expect(layoutPage.locator('#interactive-root')).toHaveAttribute('data-export-state','ready');
+ await expect(layoutPage.locator('#interactive-root')).toContainText('Whole system');
+ await expect(layoutPage.locator('#interactive-root')).toContainText('Signal');
+ await expect(layoutPage.locator('#interactive-root')).toContainText('Cell');
+ await expect(layoutPage.locator('#interactive-root .dil-icon svg')).toHaveCount(2);
+ await expect(layoutPage.locator('#interactive-root')).not.toContainText('Before');
+ await layoutButton.click();
+ const layoutWidget=(await p.evaluate(()=>window.copied)).split('\n').slice(1,-1).join('\n');
+ const layoutFrame=await ctx.newPage();await layoutFrame.goto('about:blank');await layoutFrame.setContent('<div id="widget-container"></div>');
+ await layoutFrame.evaluate(source=>new Function('container','onCleanup','setHtmlExport',source)(document.querySelector('#widget-container'),()=>{},provider=>window.exportGraph=provider),layoutWidget);
+ await expect(layoutFrame.locator('#interactive-root')).toHaveAttribute('data-export-state','ready');
+ const layoutConverted=await layoutFrame.evaluate(()=>window.exportGraph());
+ const layoutConvertedPath=path.join(scratch,'layout-converted.html');await writeFile(layoutConvertedPath,layoutConverted.html);
+ const layoutReopened=await ctx.newPage();await layoutReopened.goto(pathToFileURL(layoutConvertedPath).href);
+ await expect(layoutReopened.locator('#interactive-root')).toHaveAttribute('data-export-state','ready');
+ await expect(layoutReopened.locator('#interactive-root .dil-icon svg')).toHaveCount(2);
  expect(errors).toEqual([]);
- console.log(JSON.stringify({pass:true,offlineSlider:'0.52 → 0.1',svgChanged:true,widget:true,svgTree:true,nativeSvg:['marker','symbol','pattern'],svgWidgetReexport:true,conversionState:true,controlOnly:true,legendDot:style,errors}));
+ console.log(JSON.stringify({pass:true,offlineSlider:'0.52 → 0.1',svgChanged:true,widget:true,svgTree:true,nativeSvg:['marker','symbol','pattern'],svgWidgetReexport:true,conversionState:true,controlOnly:true,layoutHierarchy:true,legendDot:style,errors}));
 }finally{await browser.close();await rm(scratch,{recursive:true,force:true})}

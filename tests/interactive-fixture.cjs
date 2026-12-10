@@ -20,3 +20,23 @@ function installProgram(window, value = program) {
     root.__reactFiber$fixture = { memoizedProps: {}, return: { memoizedProps: { compiled: value }, return: null } };
 }
 module.exports = { program, html, installProgram };
+
+// A pure layout diagram: arrow icons, nested boxes and labels, no graph/controls.
+const layoutProgram = {
+    code: `DIL.render(__dil.jsx("box",{border:true,padding:3,gap:2},
+        __dil.jsx("box",{align:"center"},__dil.jsx("text",null,"Whole system"),__dil.jsx("caption",null,"Coordinated input")),
+        __dil.jsx("row",{justify:"center"},__dil.jsx("icon",{name:"arrow-down"})),
+        __dil.jsx("box",{border:true,align:"center"},__dil.jsx("text",null,"Signal")),
+        __dil.jsx("row",{justify:"center"},__dil.jsx("icon",{name:"arrow-down"})),
+        __dil.jsx("box",{border:true,align:"center"},__dil.jsx("text",null,"Cell"))));`,
+    constants: {}, appData: {},
+};
+const layoutHtml = `<div data-turn-key="layout"><div data-markdown-text-style="assistant-message"><div data-dil-response><p>Before</p><div data-d-component="box" data-d-has-border>
+<div data-d-component="box"><p data-d-component="text">Whole system</p><span data-d-component="caption">Coordinated input</span></div>
+<div data-d-component="row"><svg data-d-component="icon" viewBox="0 0 24 24"><path d="M12 5v14"/></svg></div>
+<div data-d-component="box" data-d-has-border><p data-d-component="text">Signal</p></div>
+<div data-d-component="row"><svg data-d-component="icon" viewBox="0 0 24 24"><path d="M12 5v14"/></svg></div>
+<div data-d-component="box" data-d-has-border><p data-d-component="text">Cell</p></div>
+</div><p>After</p></div></div></div>`;
+module.exports.layoutProgram = layoutProgram;
+module.exports.layoutHtml = layoutHtml;

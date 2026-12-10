@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Copy Fix
 // @namespace    local.cgpt.mdlatex.copy
-// @version      3.5.5-local
+// @version      3.5.6-local
 // @description  Copy ChatGPT replies/tables as Markdown with compact \[...\] / \(...\) LaTeX, and complete interactive diagrams as offline HTML.
 // @author       local
 // @homepageURL  https://github.com/AlexbeatsZ/tampermonkey-scripts
@@ -1014,6 +1014,7 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
     // ChatGPT's embedded diagrams expose their current SVG as an img data URI
     // or a native SVG node. This is real drawing source, not the component's JS.
     const graphSelector = '[data-d-component="svg"], [data-d-component="chart"] svg';
+    const layoutSelector = '[data-d-component="box"], [data-d-component="card"]';
     const controlSelector = ['slider', 'select', 'segmented-control', 'switch', 'checkbox', 'radio-group', 'input'].map(tag => `[data-d-component="${tag}"]`).join(',');
     const graphButtons = new WeakMap();
     const graphCopyLabel = '复制 SVG 源码';
@@ -1033,9 +1034,9 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
             width: 9px; height: 9px; border: 1px solid currentColor; border-radius: 2px;
         }
         .cgpt-copy-svg-source::after { top: 7px; left: 7px; background: inherit; }
-        [data-cgpt-control-export] { position: relative; }
-        [data-cgpt-control-export] > .cgpt-copy-control-source { top: 3px; right: 3px; left: auto; }
-        [data-cgpt-control-export]:hover > .cgpt-copy-control-source { opacity: 1; pointer-events: auto; }
+        :is([data-cgpt-control-export], [data-cgpt-layout-export]) { position: relative; }
+        :is([data-cgpt-control-export], [data-cgpt-layout-export]) > .cgpt-copy-control-source { top: 3px; right: 3px; left: auto; }
+        :is([data-cgpt-control-export], [data-cgpt-layout-export]):hover > .cgpt-copy-control-source { opacity: 1; pointer-events: auto; }
         :is(img, svg):hover + .cgpt-copy-svg-source, .cgpt-copy-svg-source:is(:hover, :focus-visible) {
             opacity: 1; pointer-events: auto;
         }
@@ -1131,7 +1132,8 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
     function interactiveSource(graph, mode = 'widget') {
         const root = interactiveRoot(graph);
         const program = componentProgram(root);
-        const controlOnly = graph.hasAttribute('data-cgpt-control-export');
+        const layoutOnly = graph.hasAttribute('data-cgpt-layout-export');
+        const controlOnly = layoutOnly || graph.hasAttribute('data-cgpt-control-export');
         let card = controlOnly ? graph : graph.parentElement, cardDepth = 0;
         if (!controlOnly) {
         while (card && card !== root) {
@@ -1147,8 +1149,8 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
         const target = graph.closest('[data-d-component="chart"], [data-d-component="pie-chart"]') || graph;
         const payload = { ...program, worker: portableDIL.worker, graphIndex: graphs.indexOf(target), cardDepth, controls: captureControls(card), math: Array.from(card.querySelectorAll('math')).map(m => { const clone = m.cloneNode(true); clone.querySelectorAll('annotation, annotation-xml').forEach(e => e.remove()); return { tex: m.querySelector('annotation[encoding="application/x-tex"]')?.textContent || '', mathml: clone.outerHTML }; }) };
         if (controlOnly) {
-            const control = card.querySelector(controlSelector), tag = control.getAttribute('data-d-component');
-            payload.component = { tag, index: Array.from(root.querySelectorAll(`[data-d-component="${tag}"]`)).indexOf(control), parent: true };
+            const component = layoutOnly ? card : card.querySelector(controlSelector), tag = component.getAttribute('data-d-component');
+            payload.component = { tag, index: Array.from(root.querySelectorAll(`[data-d-component="${tag}"]`)).indexOf(component), parent: !layoutOnly };
             delete payload.graphIndex;
         } else if (payload.graphIndex < 0) throw new Error('无法定位这个交互组件');
         payload.title = card.querySelector('[data-d-component="title"], [data-d-component="text"]')?.textContent || '交互图';
@@ -1172,7 +1174,7 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
         button.style.top = `${top + 3}px`;
         button.style.left = `${right - 23}px`;
     }
-    function addGraphButton(graph, controlOnly = false) {
+    function addGraphButton(graph, controlOnly = false, layoutOnly = false) {
         if (graph.closest(MATH_SELECTOR) || graph.closest('pre, code, [contenteditable="true"]') || graph.parentElement?.closest('svg')) return;
         const existing = graphButtons.get(graph);
         let source;
@@ -1182,16 +1184,21 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
             graph.removeAttribute('data-cgpt-svg-anchor');
             return;
         }
-        if (existing?.isConnected && (controlOnly ? existing.parentElement === graph : graph.nextElementSibling === existing)) return;
+        const sameKind = graph.hasAttribute('data-cgpt-layout-export') === layoutOnly
+            && graph.hasAttribute('data-cgpt-control-export') === (controlOnly && !layoutOnly);
+        if (sameKind && existing?.isConnected && (controlOnly ? existing.parentElement === graph : graph.nextElementSibling === existing)) return;
         existing?.remove();
+        graph.removeAttribute('data-cgpt-control-export');
+        graph.removeAttribute('data-cgpt-layout-export');
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'cgpt-copy-svg-source' + (controlOnly ? ' cgpt-copy-control-source' : '');
-        const label = controlOnly ? '复制完整交互控件到 Shale；Alt+点击复制 HTML'
+        const label = layoutOnly ? '复制完整层次图到 Shale；Alt+点击复制 HTML'
+            : controlOnly ? '复制完整交互控件到 Shale；Alt+点击复制 HTML'
             : interactiveRoot(graph) ? '复制完整交互图到 Shale；Alt+点击复制 HTML；Shift+点击复制 SVG' : graphCopyLabel;
         button.setAttribute('aria-label', label);
         button.title = label;
         if (controlOnly) {
-            graph.setAttribute('data-cgpt-control-export', '');
+            graph.setAttribute(layoutOnly ? 'data-cgpt-layout-export' : 'data-cgpt-control-export', '');
         } else if (useGraphAnchors) {
             const anchor = graph.getAttribute('data-cgpt-svg-anchor') || `--cgpt-svg-${++graphAnchorId}`;
             graph.setAttribute('data-cgpt-svg-anchor', anchor);
@@ -1231,13 +1238,38 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
         graphButtons.set(graph, button);
     }
     function scanGraphs(root) {
+        // Reconcile the owning DIL response even if streaming changed only an
+        // inner node. A newly completed outer card replaces inner candidates.
+        const response = root.nodeType === Node.ELEMENT_NODE && interactiveRoot(root);
+        const scope = response || root;
+        const trackedLayouts = layoutSelector + ',[data-cgpt-layout-export],[data-cgpt-control-export]';
+        const layouts = [...(scope.nodeType === Node.ELEMENT_NODE && scope.matches(trackedLayouts) ? [scope] : []), ...scope.querySelectorAll?.(trackedLayouts) || []];
+        const candidates = layouts.filter(card => card.matches(layoutSelector) && interactiveRoot(card) && card !== interactiveRoot(card)
+            && !card.querySelector(graphSelector + ',' + controlSelector)
+            && (card.hasAttribute('data-d-has-border') || card.matches('[data-d-component="card"]'))
+            && card.querySelectorAll(layoutSelector).length >= 2
+            && card.querySelector('[data-d-component="icon"]'));
+        const topLayouts = new Set(candidates.filter(card => !candidates.some(parent => parent !== card && parent.contains(card))));
+        for (const card of layouts) {
+            const obsoleteLayout = card.hasAttribute('data-cgpt-layout-export') && !topLayouts.has(card);
+            const obsoleteControls = card.hasAttribute('data-cgpt-control-export') && (!card.querySelector(controlSelector) || card.querySelector(graphSelector));
+            if (obsoleteLayout || obsoleteControls) {
+                graphButtons.get(card)?.remove();
+                graphButtons.delete(card);
+                card.removeAttribute('data-cgpt-layout-export');
+                card.removeAttribute('data-cgpt-control-export');
+            }
+        }
         if (root.nodeType === Node.ELEMENT_NODE && root.matches(graphSelector)) addGraphButton(root);
         root.querySelectorAll?.(graphSelector).forEach(graph => addGraphButton(graph));
         const controls = [...(root.nodeType === Node.ELEMENT_NODE && root.matches(controlSelector) ? [root] : []), ...root.querySelectorAll?.(controlSelector) || []];
         for (const control of controls) {
-            const card = control.parentElement?.closest('[data-d-component="box"], [data-d-component="card"]');
+            const card = control.parentElement?.closest(layoutSelector);
             if (card && interactiveRoot(card) && !card.querySelector(graphSelector)) addGraphButton(card, true);
         }
+        // Pure box/text/icon diagrams use the same complete-program exporter;
+        // no entry is attached to prose or the response container itself.
+        for (const card of topLayouts) addGraphButton(card, true, true);
     }
     scanGraphs(document);
     const graphQueue = new Set();
@@ -1253,6 +1285,8 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
                 for (const node of record.removedNodes) {
                     if (!node.isConnected) graphButtons.get(node)?.remove();
                 }
+                // Removing the last icon/control can invalidate an existing layout card.
+                if (record.target.nodeType === Node.ELEMENT_NODE && interactiveRoot(record.target)) graphQueue.add(record.target);
                 // React may remove an injected sibling while retaining its SVG.
                 if (Array.from(record.removedNodes).some(node => node.nodeType === Node.ELEMENT_NODE && node.matches('.cgpt-copy-svg-source'))) graphQueue.add(record.target);
             }
@@ -1263,7 +1297,7 @@ html,body{height:auto;min-height:0;background:transparent}body{display:flow-root
             for (const root of graphQueue) if (root.isConnected) scanGraphs(root);
             graphQueue.clear();
         });
-    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'data-d-component', 'data-d-has-border'] });
 
     // 清理旧脚本残留的浮动按钮。
     document.querySelectorAll('.latex-copy-btn, #__latexCopyStyle').forEach(el => el.remove());

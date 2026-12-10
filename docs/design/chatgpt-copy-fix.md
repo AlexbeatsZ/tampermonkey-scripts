@@ -62,3 +62,21 @@ Do not publish a captured conversation or clipboard contents. A DOM replay prove
 SVG 子树按原标签名用浏览器的 SVG 命名空间创建，不维护元素白名单。旧适配层在转原生 SVG 前人工筛选标签，遗漏 marker，导致箭头图整体报错；symbol、pattern 等同样受阻。它们属于浏览器原生 SVG，不经过 DIL 组件工厂，也不应被当成未知 DIL 组件。保留原有事件/内部属性过滤、属性名转换、片段链接规则及离线/宿主隔离。
 
 回归需通过实际复制入口覆盖 js-widget、独立离线 HTML、滑块更新及带当前状态的再次导出；检查 marker 定义与引用和 symbol/pattern 的原生命名空间。用户提供的完整程序仅用于私有临时验证，不入公开仓库。复用其他项目实现前重新审查其 docs/design，不直接复制能力和安全假设。
+
+
+## 2026-12-10 纯布局层次图入口
+
+部分 ChatGPT 层次图仅用 `box`/`text`/`icon` 排版，没有 graph SVG 或控件。
+复制入口只附着到 DIL response 内有边框（或 card）、至少两个内层 box/card 且含 icon
+的最外层候选卡片；不附着到整个 response、普通正文、公式、代码或编辑区域。
+嵌套卡片只保留外层一个入口，同一 response 内并列独立卡片各自保留入口。
+
+沿既有完整程序协议保存卡片自身的 component tag/index，`parent:false`，而非取第一个
+控件的父节点。普通点击仍复制 js-widget，Alt+点击复制独立 HTML，离线/再导出保持
+当前子树；不把静态 DOM 片段或小箭头图标冒充完整交互程序。未读取到完整源码时沿用
+明确错误，不从整条回复扩大导出。
+
+流式插入/移除、组件类型与边框属性改变时重算所属 response 的候选；内层先完成后外层
+补齐时撤去内层入口，控件/graph 出现或图标移除时撤去失效布局入口。按钮的布局/控件
+模式变化时重建监听，避免旧闭包继续使用过期导出方式。复用其他项目代码前重新审查
+双方 `docs/design`，不能直接复制 DOM、React props 与宿主隔离假设。

@@ -4,6 +4,8 @@
 
 # Current State
 
+- 2026-12-10 Copy Fix 3.5.6-local：补齐无SVG/控件的纯box/text/icon层次图入口，只选DIL response内最外层合格卡片，按其tag/index自身导出；流式重算清理过期内层入口。32复制/4同步、语法与发布检查通过；完整交互浏览器结果见本月日志。合成验收不能代替真实Chrome安装和复制；本轮不改日用Shale/Chrome管理器。
+
 - 2026-12-09 Copy Fix 3.5.5-local：删除导出播放器不完整的SVG元素白名单，SVG子树直接构建原生节点，修复marker箭头导致整图失败。29复制/4同步回归、离线复制/js-widget/滑块/再导出与marker/symbol/pattern浏览器通过；用户私有样例三图均可运行并离线再导出（箭头引用6/3/1），0页面错误。独立Release/Raw及整合AI Chat Enhancer0.5.4已发布并核对正式下载；Mac Chrome原条目已原位0.5.4。Mac Shale仍0.5.3，管理界面/快捷键未响应，保留未保存笔记现场未重启。原笔记不改写。
 
 - 2026-12-06 Copy Fix 3.5.4-local：无SVG的slider/select等控件卡片新增同一复制入口；box size与字面背景色及SVG原宽度保留。29复制回归及离线控件/再导出联动通过；实际晶格HTML副本五个10px图例圆点恢复。真实对话旧SVG可复制、两类纯控件无入口已复现；整合0.4.2在真实Chrome新入口Alt复制HTML成功，离线滑块0.10→0.25联动6.90→6.75/+2.167且0错误；Mac Shale原身份更新并保留6项GM值。

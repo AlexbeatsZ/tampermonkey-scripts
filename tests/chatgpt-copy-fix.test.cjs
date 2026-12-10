@@ -376,3 +376,59 @@ test('default interactive copy is a self-contained Shale widget, with a fence lo
         assert.equal(p.document.querySelector('.cgpt-copy-svg-source').textContent, '');
     } finally { p.close(); }
 });
+
+
+test('pure layout hierarchy gets one complete export entry and selects the outer component', async () => {
+    const p = page(interactiveFixture.layoutHtml);
+    try {
+        interactiveFixture.installProgram(p.window, interactiveFixture.layoutProgram);
+        const buttons = p.document.querySelectorAll('.cgpt-copy-svg-source');
+        assert.equal(buttons.length, 1);
+        const button = buttons[0];
+        assert.equal(button.parentElement.querySelectorAll('[data-d-component="box"]').length, 3);
+        button.dispatchEvent(new p.window.MouseEvent('click', { bubbles: true, altKey: true })); await copied();
+        const exported = new JSDOM(p.writes[0]);
+        try {
+            const payload = JSON.parse(exported.window.document.querySelector('#cgpt-interactive-payload').textContent);
+            assert.deepEqual(payload.component, { tag: 'box', index: 0, parent: false });
+            assert.equal(payload.graphIndex, undefined);
+            assert.equal(payload.code, interactiveFixture.layoutProgram.code);
+        } finally { exported.window.close(); }
+        assert.equal(button.textContent, '');
+    } finally { p.close(); }
+});
+
+test('streamed layout candidates reconcile outer cards, border changes, and graph/control replacement', async () => {
+    const p = page(interactiveFixture.layoutHtml.replace('data-d-component="box" data-d-has-border>', 'data-d-component="box" id="inner" data-d-has-border>'));
+    try {
+        const inner = p.document.getElementById('inner'), response = inner.closest('[data-dil-response]');
+        const outer = p.document.createElement('div'); outer.dataset.dComponent = 'box';
+        inner.before(outer); outer.append(inner);
+        outer.setAttribute('data-d-has-border', '');
+        await waitFor(() => outer.hasAttribute('data-cgpt-layout-export') && !inner.hasAttribute('data-cgpt-layout-export'));
+        assert.equal(response.querySelectorAll('.cgpt-copy-svg-source').length, 1);
+        outer.dataset.dComponent = 'text';
+        await waitFor(() => inner.hasAttribute('data-cgpt-layout-export') && !outer.hasAttribute('data-cgpt-layout-export'));
+        assert.equal(response.querySelectorAll('.cgpt-copy-svg-source').length, 1);
+        const control = p.document.createElement('div'); control.dataset.dComponent = 'slider';
+        control.innerHTML = '<input type="range" value="0.5">'; inner.append(control);
+        await waitFor(() => inner.hasAttribute('data-cgpt-control-export') && !inner.hasAttribute('data-cgpt-layout-export'));
+        assert.equal(response.querySelectorAll('.cgpt-copy-svg-source').length, 1);
+        control.remove();
+        await waitFor(() => inner.hasAttribute('data-cgpt-layout-export') && !inner.hasAttribute('data-cgpt-control-export'));
+        inner.querySelectorAll('[data-d-component="icon"]').forEach(icon => icon.remove());
+        await waitFor(() => !inner.hasAttribute('data-cgpt-layout-export'));
+        assert.equal(response.querySelectorAll('.cgpt-copy-svg-source').length, 0);
+    } finally { p.close(); }
+});
+
+test('ordinary prose, unbordered wrappers and independent diagram roots never gain a reply-wide layout entry', () => {
+    const card = interactiveFixture.layoutHtml.match(/<div data-d-component="box" data-d-has-border>[\s\S]*<\/div><p>After/)[0].replace(/<p>After$/, '');
+    const p = page(currentTurn('<div data-dil-response data-d-component="box" data-d-has-border><p>Answer</p>' + card + card + '</div>')
+        + currentTurn('<div data-d-component="box" data-d-has-border><div data-d-component="box"></div><div data-d-component="box"></div><svg data-d-component="icon"></svg></div>'));
+    try {
+        assert.equal(p.document.querySelectorAll('[data-cgpt-layout-export]').length, 2);
+        assert.equal(p.document.querySelector('[data-dil-response] > .cgpt-copy-svg-source'), null);
+        assert.equal(p.document.querySelectorAll('.cgpt-copy-svg-source').length, 2);
+    } finally { p.close(); }
+});
