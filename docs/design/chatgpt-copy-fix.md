@@ -56,3 +56,9 @@ Do not publish a captured conversation or clipboard contents. A DOM replay prove
 真实无机化学对话中的“结合选择性的数量级”和“氧缺陷与平均Cu氧化态”有slider但无SVG，不能只扫描绘图节点。无绘图的控件最近box/card提供同一复制入口，保存所属组件tag/序号，在原程序树定位子树，完整程序/常量及当前值仍沿原协议；不把DOM快照当作联动程序。SVG入口仍沿原graphIndex/cardDepth，避免改变既有图的选择。
 
 实际晶格样本使用box size=10px/background=#478CCB等字面属性画图例。便携渲染器必须处理size双向尺寸及字面颜色，状态更新清除旧值。SVG外层遵守原width，不能把原44%同行图全部拉为100%。样本原文留在临时夹具，不进入公开仓库。
+
+## 2026-12-09 原生 SVG 子元素
+
+SVG 子树按原标签名用浏览器的 SVG 命名空间创建，不维护元素白名单。旧适配层在转原生 SVG 前人工筛选标签，遗漏 marker，导致箭头图整体报错；symbol、pattern 等同样受阻。它们属于浏览器原生 SVG，不经过 DIL 组件工厂，也不应被当成未知 DIL 组件。保留原有事件/内部属性过滤、属性名转换、片段链接规则及离线/宿主隔离。
+
+回归需通过实际复制入口覆盖 js-widget、独立离线 HTML、滑块更新及带当前状态的再次导出；检查 marker 定义与引用和 symbol/pattern 的原生命名空间。用户提供的完整程序仅用于私有临时验证，不入公开仓库。复用其他项目实现前重新审查其 docs/design，不直接复制能力和安全假设。
